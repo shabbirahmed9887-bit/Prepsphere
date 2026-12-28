@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="hi">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -52,27 +52,27 @@ footer button{background:rgba(255,255,255,.85)}
 <body>
 <header><div class="wrap bar">
   <span class="logo" id="logo">📚</span>
-  <h1>PrepSphere<p>Padho, test do, aage badho</p></h1>
+  <h1>PrepSphere<p>Learn, practise, succeed</p></h1>
   <a class="btn" href="#">🏠 Home</a>
 </div></header>
 <main class="wrap" id="app"></main>
 <footer><button id="adminBtn">🔒 Admin</button></footer>
 
 <div id="viewer">
-  <div class="top"><button id="back">⬅ Wapas</button><span id="vtitle"></span><a class="btn" id="vopen" target="_blank" rel="noopener">↗ Naya tab</a></div>
+  <div class="top"><button id="back">⬅ Back</button><span id="vtitle"></span><a class="btn" id="vopen" target="_blank" rel="noopener">↗ New tab</a></div>
   <iframe id="frame" title="Test"></iframe>
 </div>
 
 <div id="login"><div>
   <h3>Admin login</h3>
-  <p>Apna GitHub token paste karein. Ye sirf is tab mein rahega.</p>
+  <p>Paste your GitHub token. It stays only in this tab.</p>
   <input type="password" id="token" placeholder="github_pat_..." autocomplete="current-password">
-  <button class="primary" id="doLogin">Login</button> <button id="cancel">Band karo</button>
+  <button class="primary" id="doLogin">Login</button> <button id="cancel">Close</button>
 </div></div>
 <div id="toast"></div>
 
 <script>
-// Custom domain use karein to yahan username aur repo naam likhein. Warna khali chhod dein.
+// For a custom domain, enter username and repo name here. Otherwise leave blank.
 const CONFIG = { owner: "", repo: "" };
 
 const host = location.hostname;
@@ -133,7 +133,7 @@ async function removeFile(path) {
   const old = await getFile(path);
   if (old) await gh(`${API}/contents/${enc(path)}`, { method: "DELETE", body: JSON.stringify({ message: "Delete " + path, sha: old.sha }) });
 }
-// data.json mein links, test list, logo aur background save hote hain
+// data.json stores links, test list, logo and background
 async function saveData(change) {
   const old = await getFile("data.json");
   const d = { ...data, ...(old ? JSON.parse(fromB64(old.content)) : {}) };
@@ -163,7 +163,7 @@ async function load() {
     saveCache();
   } catch (e) {
     if (cache) files = [...new Set([...cache.files, ...data.tests])];
-    if (token) toast("List load nahi hui: " + e.message);
+    if (token) toast("Could not load list: " + e.message);
   }
   render();
 }
@@ -191,20 +191,20 @@ function render() {
   } else if (folder) {
     const parent = Object.values(GROUPS).find(g => g.subs.includes(folder));
     h = `<h2 class="label">${folder.icon} ${parent ? parent.name + " › " : ""}${folder.name}</h2>`;
-    if (token) h += `<div class="panel"><h3>Test add karein</h3>
-      <label>HTML files upload <input type="file" id="up" accept=".html,.htm" multiple></label>
-      <label>Ya test link</label><input id="lname" placeholder="Test ka naam"><input id="lurl" type="url" placeholder="https://...">
-      <button class="primary" id="addLink">Link save karo</button></div>`;
+    if (token) h += `<div class="panel"><h3>Add a test</h3>
+      <label>Upload HTML files <input type="file" id="up" accept=".html,.htm" multiple></label>
+      <label>Or add a test link</label><input id="lname" placeholder="Test name"><input id="lurl" type="url" placeholder="https://...">
+      <button class="primary" id="addLink">Save link</button></div>`;
     const del = (kind, key) => token ? `<button class="danger" data-del="${kind}" data-key="${esc(key)}">🗑 Delete</button>` : "";
-    const rows = testsOf(id).map(p => `<div class="row"><span>📝 ${esc(titleOf(p))}</span><button class="primary" data-open="${esc(p)}">Kholo</button>${del("file", p)}</div>`)
-      .concat(data.links.filter(l => l.folder === id && /^https?:\/\//i.test(l.url)).map(l => `<div class="row"><span>🔗 ${esc(l.name)}</span><button class="primary" data-link="${esc(l.id)}">Kholo</button>${del("link", l.id)}</div>`));
-    h += rows.join("") || `<div class="empty">Abhi koi test nahi hai.</div>`;
+    const rows = testsOf(id).map(p => `<div class="row"><span>📝 ${esc(titleOf(p))}</span><button class="primary" data-open="${esc(p)}">Open</button>${del("file", p)}</div>`)
+      .concat(data.links.filter(l => l.folder === id && /^https?:\/\//i.test(l.url)).map(l => `<div class="row"><span>🔗 ${esc(l.name)}</span><button class="primary" data-link="${esc(l.id)}">Open</button>${del("link", l.id)}</div>`));
+    h += rows.join("") || `<div class="empty">No tests yet.</div>`;
   } else {
     h = `<div class="grid">${MAIN.map(tile).join("")}</div>`;
-    if (token) h += `<div class="panel" style="margin-top:16px"><h3>App ka look</h3>
+    if (token) h += `<div class="panel" style="margin-top:16px"><h3>App appearance</h3>
       <label>Logo <input type="file" data-look="logo" accept="image/*"></label>
       <label>Background photo <input type="file" data-look="bg" accept="image/*"></label>
-      <button class="danger" data-reset="logo">Logo hatao</button> <button class="danger" data-reset="bg">Background hatao</button></div>`;
+      <button class="danger" data-reset="logo">Remove logo</button> <button class="danger" data-reset="bg">Remove background</button></div>`;
   }
   $("app").innerHTML = h;
 }
@@ -212,7 +212,7 @@ function render() {
 function openViewer(url, title, external) {
   $("vtitle").textContent = title;
   $("vopen").href = url;
-  // Admin login ke time test file ko token tak pahunch nahi milti
+  // While admin is logged in, test files cannot access the token
   const same = external || !token ? " allow-same-origin" : "";
   $("frame").setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups" + same);
   $("frame").src = url;
@@ -222,10 +222,10 @@ $("back").onclick = () => { $("viewer").style.display = "none"; $("frame").src =
 
 let busy = false;
 async function task(fn) {
-  if (busy) return toast("Ek kaam chal raha hai, ruko...");
-  busy = true; toast("Save ho raha hai...");
-  try { await fn(); toast("Ho gaya ✅ Sabko 1-2 minute mein dikhega."); }
-  catch (e) { toast("Nahi hua: " + e.message + ". Token ki permission check karein."); }
+  if (busy) return toast("Please wait, another task is running...");
+  busy = true; toast("Saving...");
+  try { await fn(); toast("Done ✅ Everyone will see it in 1-2 minutes."); }
+  catch (e) { toast("Failed: " + e.message + ". Check the token permissions."); }
   busy = false; render();
 }
 
@@ -236,10 +236,10 @@ $("app").addEventListener("click", e => {
   if (d.link) { const l = data.links.find(x => x.id === d.link); openViewer(l.url, l.name, new URL(l.url).origin !== location.origin); }
   if (b.id === "addLink") {
     const name = $("lname").value.trim(), url = $("lurl").value.trim(), folder = location.hash.slice(1);
-    if (!name || !/^https?:\/\//i.test(url)) return toast("Naam aur https:// wala link likhein.");
+    if (!name || !/^https?:\/\//i.test(url)) return toast("Enter a name and an https:// link.");
     task(() => saveData(x => x.links.push({ id: String(Date.now()), folder, name, url })));
   }
-  if (d.del && confirm("Pakka delete karna hai?")) task(async () => {
+  if (d.del && confirm("Delete this?")) task(async () => {
     if (d.del === "link") return saveData(x => x.links = x.links.filter(l => l.id !== d.key));
     await removeFile(d.key);
     files = files.filter(p => p !== d.key); saveCache();
@@ -251,7 +251,7 @@ $("app").addEventListener("click", e => {
 $("app").addEventListener("change", e => {
   const input = e.target, list = [...(input.files || [])];
   if (!list.length) return;
-  if (list.some(f => f.size > 10 * 1024 * 1024)) return toast("File 10 MB se chhoti rakhein.");
+  if (list.some(f => f.size > 10 * 1024 * 1024)) return toast("File must be smaller than 10 MB.");
   if (input.id === "up") {
     const folder = location.hash.slice(1);
     task(async () => {
@@ -259,7 +259,7 @@ $("app").addEventListener("change", e => {
         let name = f.name.replace(/[\\/#?%]/g, "-");
         if (!name.startsWith(folder + "_")) name = folder + "_" + name;
         const path = "tests/" + name;
-        if (files.includes(path) && !confirm(name + " pehle se hai. Replace karein?")) continue;
+        if (files.includes(path) && !confirm(name + " already exists. Replace it?")) continue;
         await putFile(path, toB64(await f.arrayBuffer()));
         if (!files.includes(path)) files.push(path);
         saveCache();
@@ -279,7 +279,7 @@ $("app").addEventListener("change", e => {
 
 $("adminBtn").onclick = () => {
   if (token) { token = ""; try { sessionStorage.removeItem("ps_token"); } catch (e) {} return render(); }
-  if (!OWNER) return toast("Admin sirf GitHub Pages par chalta hai.");
+  if (!OWNER) return toast("Admin works only on GitHub Pages.");
   $("login").style.display = "grid";
 };
 $("cancel").onclick = () => $("login").style.display = "none";
@@ -287,11 +287,11 @@ $("doLogin").onclick = async () => {
   token = $("token").value.trim();
   try {
     const repo = await gh(API);
-    if (!token || !repo.permissions || !repo.permissions.push) throw new Error("write access nahi hai");
+    if (!token || !repo.permissions || !repo.permissions.push) throw new Error("no write access");
     try { sessionStorage.setItem("ps_token", token); } catch (e) {}
     $("token").value = ""; $("login").style.display = "none";
-    toast("Admin login ho gaya ✅"); load();
-  } catch (e) { token = ""; toast("Login fail: " + e.message); }
+    toast("Admin logged in ✅"); load();
+  } catch (e) { token = ""; toast("Login failed: " + e.message); }
 };
 
 addEventListener("hashchange", () => { $("back").click(); render(); scrollTo(0, 0); });
