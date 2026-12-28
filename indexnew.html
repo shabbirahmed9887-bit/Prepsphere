@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PrepSphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Mukta:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Mukta,sans-serif;background:#f4f3ff;color:#1f1b3a;min-height:100vh}
+body.bg{background-size:cover;background-position:center;background-attachment:fixed}
+h1,h2,h3{font-family:'Baloo 2',cursive}
+header{background:linear-gradient(120deg,#6a11cb,#e5398d,#ff9a3c);color:#fff;padding:18px 16px}
+.wrap{max-width:1080px;margin:auto}
+.bar{display:flex;align-items:center;gap:12px}
+.logo{width:52px;height:52px;border-radius:14px;object-fit:cover;background:#fff;display:grid;place-items:center;font-size:28px}
+.bar h1{flex:1;font-size:28px;line-height:1.1}
+.bar p{font:400 14px Mukta,sans-serif;opacity:.9}
+button,.btn{font:600 15px Mukta,sans-serif;border:0;border-radius:10px;padding:8px 14px;cursor:pointer;background:#fff;color:#4a148c;text-decoration:none;display:inline-block}
+.primary{background:#6a11cb;color:#fff}
+.danger{background:#ffe3e3;color:#b00020}
+main{padding:16px}
+h2{margin:6px 0 14px;font-size:22px}
+.label{background:rgba(255,255,255,.88);display:inline-block;padding:0 12px;border-radius:10px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{display:block;text-decoration:none;color:#fff;border-radius:20px;padding:18px 14px;min-height:130px;box-shadow:0 6px 16px rgba(40,20,90,.2);transition:transform .15s}
+.tile:hover{transform:translateY(-4px)}
+.tile i{font-style:normal;font-size:38px;display:block}
+.tile b{font:800 19px 'Baloo 2',cursive;display:block;line-height:1.2}
+.tile small{opacity:.92}
+.row{background:#fff;border-radius:14px;padding:12px;margin-bottom:10px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;box-shadow:0 2px 8px rgba(40,20,90,.1)}
+.row span{flex:1;min-width:160px;font-weight:600;overflow-wrap:anywhere}
+.panel{background:#fff;border-radius:16px;padding:14px;margin-bottom:16px;border:2px dashed #b39ddb}
+.panel h3{margin-bottom:6px}
+.panel label{display:block;margin-top:8px;font-weight:600}
+input{font:400 15px Mukta,sans-serif;width:100%;padding:8px;border:1px solid #ccc;border-radius:8px;margin:4px 0;background:#fff}
+.empty{background:#fff;border-radius:14px;padding:20px;text-align:center;color:#666}
+#viewer,#login{position:fixed;inset:0;display:none;z-index:10}
+#viewer{background:#fff;flex-direction:column}
+#viewer .top{display:flex;gap:8px;align-items:center;padding:8px;background:#6a11cb;color:#fff}
+#viewer .top span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#viewer iframe{flex:1;border:0;width:100%}
+#login{background:rgba(20,10,40,.6);place-items:center;padding:16px}
+#login div{background:#fff;border-radius:16px;padding:18px;width:100%;max-width:420px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:#1f1b3a;color:#fff;padding:10px 16px;border-radius:10px;display:none;z-index:20;width:max-content;max-width:92%}
+footer{text-align:center;padding:24px}
+footer button{background:rgba(255,255,255,.85)}
+</style>
+</head>
+<body>
+<header><div class="wrap bar">
+  <span class="logo" id="logo">📚</span>
+  <h1>PrepSphere<p>Learn, practise, succeed</p></h1>
+  <a class="btn" href="#">🏠 Home</a>
+</div></header>
+<main class="wrap" id="app"></main>
+<footer><button id="adminBtn">🔒 Admin</button></footer>
+
+<div id="viewer">
+  <div class="top"><button id="back">⬅ Back</button><span id="vtitle"></span><a class="btn" id="vopen" target="_blank" rel="noopener">↗ New tab</a></div>
+  <iframe id="frame" title="Test"></iframe>
+</div>
+
+<div id="login"><div>
+  <h3>Admin login</h3>
+  <p>Paste your GitHub token. It stays only in this tab.</p>
+  <input type="password" id="token" placeholder="github_pat_..." autocomplete="current-password">
+  <button class="primary" id="doLogin">Login</button> <button id="cancel">Close</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+// For a custom domain, enter username and repo name here. Otherwise leave blank.
+const CONFIG = { owner: "", repo: "" };
+
+const host = location.hostname;
+const OWNER = CONFIG.owner || (host.endsWith(".github.io") ? host.split(".")[0] : "");
+const REPO = CONFIG.repo || (OWNER ? (location.pathname.split("/").filter(p => p && !p.endsWith(".html"))[0] || host) : "");
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+
+const F = (id, name, icon, c1, c2) => ({ id, name, icon, bg: `linear-gradient(135deg,${c1},${c2})` });
+const GROUPS = {
+  india: { ...F("india", "India GK", "🇮🇳", "#ff7a18", "#d9367a"), subs: [
+    F("gk-history", "History", "🏛️", "#8e2de2", "#4a00e0"), F("gk-geography", "Geography", "🌍", "#11998e", "#1d7fc4"),
+    F("gk-polity", "Polity", "⚖️", "#c31432", "#5b1a78"), F("gk-economy", "Economy", "💰", "#e08a00", "#d4380d")] },
+  rajasthan: { ...F("rajasthan", "Rajasthan GK", "🏰", "#d9367a", "#7b1fa2"), subs: [
+    F("raj-history", "History", "⚔️", "#b23a48", "#6a1b4d"), F("raj-geography", "Geography", "🐪", "#d38312", "#a83279"),
+    F("raj-polity", "Polity", "🏢", "#2b5876", "#4e4376"), F("raj-economy", "Economy", "🌾", "#3a8d2f", "#0f766e")] }
+};
+const MAIN = [GROUPS.india, GROUPS.rajasthan,
+  F("maths", "Maths", "➗", "#2193b0", "#3a47d5"), F("reasoning", "Reasoning", "🧩", "#7f00ff", "#c400c4"),
+  F("science", "Science", "🔬", "#0f9b8e", "#2c7744"), F("current", "Current Affairs", "📰", "#f12711", "#c9620a"),
+  F("hindi", "Hindi", "🪔", "#e0511d", "#b31255"), F("english", "English", "🔤", "#396afc", "#2948a8"),
+  F("computer", "Computer", "💻", "#373b44", "#4286f4"), F("ncert", "NCERT", "📘", "#1565c0", "#00838f"),
+  F("rbse", "RBSE", "🎓", "#6d28d9", "#be185d")];
+const FOLDERS = MAIN.flatMap(f => f.subs || [f]);
+
+let data = { tests: [], links: [], logo: "", bg: "" };
+let files = [];
+let token = "";
+try { token = sessionStorage.getItem("ps_token") || ""; } catch (e) {}
+const preview = {};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const enc = p => p.split("/").map(encodeURIComponent).join("/");
+function toast(msg) {
+  $("toast").textContent = msg; $("toast").style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").style.display = "none", 5000);
+}
+
+async function gh(url, opts = {}) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(url, { ...opts, headers, cache: "no-store" });
+  if (!r.ok) { const e = new Error("GitHub error " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+const toB64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+
+async function getFile(path) {
+  try { return await gh(`${API}/contents/${enc(path)}`); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+async function putFile(path, content) {
+  const old = await getFile(path);
+  await gh(`${API}/contents/${enc(path)}`, { method: "PUT", body: JSON.stringify({ message: "Update " + path, content, sha: old ? old.sha : undefined }) });
+}
+async function removeFile(path) {
+  const old = await getFile(path);
+  if (old) await gh(`${API}/contents/${enc(path)}`, { method: "DELETE", body: JSON.stringify({ message: "Delete " + path, sha: old.sha }) });
+}
+// data.json stores links, test list, logo and background
+async function saveData(change) {
+  const old = await getFile("data.json");
+  const d = { ...data, ...(old ? JSON.parse(fromB64(old.content)) : {}) };
+  change(d);
+  const content = toB64(new TextEncoder().encode(JSON.stringify(d, null, 2)));
+  await gh(`${API}/contents/data.json`, { method: "PUT", body: JSON.stringify({ message: "Update data", content, sha: old ? old.sha : undefined }) });
+  data = d;
+}
+
+const isTest = p => /\.html?$/i.test(p) && FOLDERS.some(f => p.split("/").pop().startsWith(f.id + "_")) && /^(tests\/)?[^/]+$/.test(p);
+
+async function load() {
+  try {
+    const r = await fetch("data.json?t=" + Date.now());
+    if (r.ok) data = { ...data, ...await r.json() };
+  } catch (e) {}
+  files = data.tests;
+  render();
+  if (!OWNER) return;
+  let cache = null;
+  try { cache = JSON.parse(localStorage.getItem("ps_cache:" + REPO)); } catch (e) {}
+  if (cache && !token && Date.now() - cache.time < 300000) { files = cache.files; render(); return; }
+  try {
+    if (token) { const d = await getFile("data.json"); if (d) data = { ...data, ...JSON.parse(fromB64(d.content)) }; }
+    const tree = await gh(`${API}/git/trees/HEAD?recursive=1`);
+    files = tree.tree.map(x => x.path).filter(isTest);
+    saveCache();
+  } catch (e) {
+    if (cache) files = [...new Set([...cache.files, ...data.tests])];
+    if (token) toast("Could not load list: " + e.message);
+  }
+  render();
+}
+function saveCache() { try { localStorage.setItem("ps_cache:" + REPO, JSON.stringify({ time: Date.now(), files })); } catch (e) {} }
+
+const testsOf = id => files.filter(p => p.split("/").pop().startsWith(id + "_"));
+const titleOf = p => p.split("/").pop().replace(/^[^_]+_/, "").replace(/\.html?$/i, "").replace(/_/g, " ");
+const count = f => f.subs ? f.subs.reduce((n, s) => n + count(s), 0) : testsOf(f.id).length + data.links.filter(l => l.folder === f.id).length;
+const tile = f => `<a class="tile" style="background:${f.bg}" href="#${f.id}"><i>${f.icon}</i><b>${f.name}</b><small>${count(f)} test</small></a>`;
+
+function applyLook() {
+  const logo = preview.logo || data.logo, bg = preview.bg || data.bg;
+  $("logo").innerHTML = logo ? `<img class="logo" alt="logo" src="${esc(logo)}">` : "📚";
+  document.body.classList.toggle("bg", !!bg);
+  document.body.style.backgroundImage = bg ? `url("${bg}")` : "";
+  $("adminBtn").textContent = token ? "🔓 Admin logout" : "🔒 Admin";
+}
+
+function render() {
+  applyLook();
+  const id = location.hash.slice(1), group = GROUPS[id], folder = FOLDERS.find(f => f.id === id);
+  let h = "";
+  if (group) {
+    h = `<h2 class="label">${group.icon} ${group.name}</h2><div class="grid">${group.subs.map(tile).join("")}</div>`;
+  } else if (folder) {
+    const parent = Object.values(GROUPS).find(g => g.subs.includes(folder));
+    h = `<h2 class="label">${folder.icon} ${parent ? parent.name + " › " : ""}${folder.name}</h2>`;
+    if (token) h += `<div class="panel"><h3>Add a test</h3>
+      <label>Upload HTML files <input type="file" id="up" accept=".html,.htm" multiple></label>
+      <label>Or add a test link</label><input id="lname" placeholder="Test name"><input id="lurl" type="url" placeholder="https://...">
+      <button class="primary" id="addLink">Save link</button></div>`;
+    const del = (kind, key) => token ? `<button class="danger" data-del="${kind}" data-key="${esc(key)}">🗑 Delete</button>` : "";
+    const rows = testsOf(id).map(p => `<div class="row"><span>📝 ${esc(titleOf(p))}</span><button class="primary" data-open="${esc(p)}">Open</button>${del("file", p)}</div>`)
+      .concat(data.links.filter(l => l.folder === id && /^https?:\/\//i.test(l.url)).map(l => `<div class="row"><span>🔗 ${esc(l.name)}</span><button class="primary" data-link="${esc(l.id)}">Open</button>${del("link", l.id)}</div>`));
+    h += rows.join("") || `<div class="empty">No tests yet.</div>`;
+  } else {
+    h = `<div class="grid">${MAIN.map(tile).join("")}</div>`;
+    if (token) h += `<div class="panel" style="margin-top:16px"><h3>App appearance</h3>
+      <label>Logo <input type="file" data-look="logo" accept="image/*"></label>
+      <label>Background photo <input type="file" data-look="bg" accept="image/*"></label>
+      <button class="danger" data-reset="logo">Remove logo</button> <button class="danger" data-reset="bg">Remove background</button></div>`;
+  }
+  $("app").innerHTML = h;
+}
+
+function openViewer(url, title, external) {
+  $("vtitle").textContent = title;
+  $("vopen").href = url;
+  // While admin is logged in, test files cannot access the token
+  const same = external || !token ? " allow-same-origin" : "";
+  $("frame").setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups" + same);
+  $("frame").src = url;
+  $("viewer").style.display = "flex";
+}
+$("back").onclick = () => { $("viewer").style.display = "none"; $("frame").src = "about:blank"; };
+
+let busy = false;
+async function task(fn) {
+  if (busy) return toast("Please wait, another task is running...");
+  busy = true; toast("Saving...");
+  try { await fn(); toast("Done ✅ Everyone will see it in 1-2 minutes."); }
+  catch (e) { toast("Failed: " + e.message + ". Check the token permissions."); }
+  busy = false; render();
+}
+
+$("app").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.open) openViewer(enc(d.open), titleOf(d.open), false);
+  if (d.link) { const l = data.links.find(x => x.id === d.link); openViewer(l.url, l.name, new URL(l.url).origin !== location.origin); }
+  if (b.id === "addLink") {
+    const name = $("lname").value.trim(), url = $("lurl").value.trim(), folder = location.hash.slice(1);
+    if (!name || !/^https?:\/\//i.test(url)) return toast("Enter a name and an https:// link.");
+    task(() => saveData(x => x.links.push({ id: String(Date.now()), folder, name, url })));
+  }
+  if (d.del && confirm("Delete this?")) task(async () => {
+    if (d.del === "link") return saveData(x => x.links = x.links.filter(l => l.id !== d.key));
+    await removeFile(d.key);
+    files = files.filter(p => p !== d.key); saveCache();
+    await saveData(x => x.tests = x.tests.filter(p => p !== d.key));
+  });
+  if (d.reset) task(async () => { await saveData(x => x[d.reset] = ""); delete preview[d.reset]; });
+});
+
+$("app").addEventListener("change", e => {
+  const input = e.target, list = [...(input.files || [])];
+  if (!list.length) return;
+  if (list.some(f => f.size > 10 * 1024 * 1024)) return toast("File must be smaller than 10 MB.");
+  if (input.id === "up") {
+    const folder = location.hash.slice(1);
+    task(async () => {
+      for (const f of list) {
+        let name = f.name.replace(/[\\/#?%]/g, "-");
+        if (!name.startsWith(folder + "_")) name = folder + "_" + name;
+        const path = "tests/" + name;
+        if (files.includes(path) && !confirm(name + " already exists. Replace it?")) continue;
+        await putFile(path, toB64(await f.arrayBuffer()));
+        if (!files.includes(path)) files.push(path);
+        saveCache();
+        await saveData(x => { if (!x.tests.includes(path)) x.tests.push(path); });
+      }
+    });
+  } else if (input.dataset.look) {
+    const key = input.dataset.look, f = list[0];
+    task(async () => {
+      const path = `assets/${key}-${Date.now()}.${(f.name.split(".").pop() || "png").toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      await putFile(path, toB64(await f.arrayBuffer()));
+      await saveData(x => x[key] = path);
+      preview[key] = URL.createObjectURL(f);
+    });
+  }
+});
+
+$("adminBtn").onclick = () => {
+  if (token) { token = ""; try { sessionStorage.removeItem("ps_token"); } catch (e) {} return render(); }
+  if (!OWNER) return toast("Admin works only on GitHub Pages.");
+  $("login").style.display = "grid";
+};
+$("cancel").onclick = () => $("login").style.display = "none";
+$("doLogin").onclick = async () => {
+  token = $("token").value.trim();
+  try {
+    const repo = await gh(API);
+    if (!token || !repo.permissions || !repo.permissions.push) throw new Error("no write access");
+    try { sessionStorage.setItem("ps_token", token); } catch (e) {}
+    $("token").value = ""; $("login").style.display = "none";
+    toast("Admin logged in ✅"); load();
+  } catch (e) { token = ""; toast("Login failed: " + e.message); }
+};
+
+addEventListener("hashchange", () => { $("back").click(); render(); scrollTo(0, 0); });
+load();
+</script>
+</body>
+</html>
