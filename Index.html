@@ -119,7 +119,7 @@ const GROUPS = ["india", "rajasthan"];
 const COLORS = ["#3ddcff", "#c6ff4a", "#ff5d8f", "#b9a4ff", "#ffd257", "#5ff2c2", "#ff9d6c"];
 const TYPES = { tests: /\.html?$/i, notes: /\.(pdf|html?|jpe?g|png|webp)$/i };
 
-let data = { tests: [], notes: [], links: [], logo: "", bg: "", titles: {}, added: {}, folders: [], hidden: [], notice: "", exam: {}, important: [], owner: "Shabbir Ahmed" };
+let data = { tests: [], notes: [], links: [], logo: "", bg: "", titles: {}, added: {}, folders: [], hidden: [], notice: "", exam: {}, important: [], owner: "Shabbir Ahmed", lock: "" };
 let files = [], token = "", query = "", installEvent = null, busy = false;
 const preview = {};
 
@@ -131,7 +131,7 @@ const load_ = (k, d) => { try { const v = JSON.parse(localStorage.getItem("ps_" 
 const store = (k, v) => { try { localStorage.setItem("ps_" + REPO + k, JSON.stringify(v)); } catch (e) {} };
 try { token = sessionStorage.getItem("ps_token") || ""; } catch (e) {}
 // Ye sab har student ke apne phone mein save hota hai
-const me = { done: [], marks: [], last: "", days: {}, goal: 30, light: false, size: 100, ...load_("me", {}) };
+const me = { done: [], marks: [], last: "", days: {}, goal: 30, light: false, size: 100, key: "", ...load_("me", {}) };
 const saveMe = () => store("me", me);
 
 function toast(msg) {
@@ -282,7 +282,8 @@ function home(list) {
 function adminHome() {
   const folders = allFolders().map(f => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(f.icon)} ${esc(f.parent ? folderOf(f.parent).name + " › " : "")}${esc(f.name)}</span>
     <button data-act="hide" data-key="${esc(f.id)}">${data.hidden.includes(f.id) ? "Show" : "Hide"}</button>${data.folders.some(x => x.id === f.id) ? `<button class="danger" data-act="dropFolder" data-key="${esc(f.id)}">🗑</button>` : ""}</div>`).join("");
-  return `<div class="panel"><h3>📢 Notice board</h3><textarea id="notice" rows="3" placeholder="Leave empty to hide">${esc(data.notice)}</textarea><button class="primary" data-act="notice">Save notice</button></div>
+  return `<div class="panel"><h3>🔑 Access code</h3><p>${data.lock ? "Lock is ON" : "Lock is OFF"}</p><input id="newCode" placeholder="New code, e.g. 6+ characters" autocomplete="off"><button class="primary" data-act="setLock">Save code</button> <button class="danger" data-act="removeLock">Remove lock</button></div>
+  <div class="panel"><h3>📢 Notice board</h3><textarea id="notice" rows="3" placeholder="Leave empty to hide">${esc(data.notice)}</textarea><button class="primary" data-act="notice">Save notice</button></div>
   <div class="panel"><h3>⏳ Exam countdown</h3><input id="examName" placeholder="Exam name" value="${esc(data.exam.name || "")}"><input id="examDate" type="date" value="${esc(data.exam.date || "")}"><button class="primary" data-act="exam">Save exam</button></div>
   <div class="panel"><h3>🔗 Add important link</h3><input id="iname" placeholder="Name"><input id="iurl" type="url" placeholder="https://..."><button class="primary" data-act="important">Save link</button></div>
   <div class="panel"><h3>📁 Folders</h3><input id="fname" placeholder="New folder name"><select id="fparent"><option value="">On Home</option><option value="india">Inside India GK</option><option value="rajasthan">Inside Rajasthan GK</option></select><button class="primary" data-act="addFolder">Add folder</button>${folders}</div>
@@ -317,8 +318,18 @@ function applyLook() {
   $("adminBtn").textContent = token ? "🔓 Admin logout" : "🔒 Admin";
 }
 const route = () => location.hash.slice(1).split("/");
+// Access code is a light lock only: files in a public repo stay reachable directly
+const locked = () => !!data.lock && !token && me.key !== data.lock;
+async function codeHash(code) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("prepsphere:" + code.trim().toLowerCase()));
+  return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
 function render() {
   applyLook();
+  if (locked()) {
+    $("app").innerHTML = `<div class="panel" style="text-align:center;margin-top:40px"><h2>🔑 Enter access code</h2><input id="code" placeholder="Access code" autocomplete="off"><button class="primary" data-act="unlock">Open</button></div>`;
+    return;
+  }
   const [id, kind] = route(), list = items(), f = folderOf(id);
   if (id === "saved") $("app").innerHTML = `<h2>⭐ Bookmarks</h2>${rows(list.filter(i => me.marks.includes(i.key)), "Tap ⭐ on any test or notes to save it here.")}`;
   else if (f && shown(f)) $("app").innerHTML = folderScreen(f, kind, list);
@@ -375,6 +386,7 @@ function closeViewer() {
   tick(); docRun++; $("doc").innerHTML = ""; $("viewer").style.display = "none"; $("frame").src = "about:blank"; render();
 }
 function openShared() {
+  if (locked()) return;
   let key = "";
   try { key = decodeURIComponent(location.hash.slice(6)); } catch (e) {}
   const item = items().find(i => i.key === key);
@@ -394,6 +406,19 @@ const appUrl = () => location.origin + location.pathname;
 const flip = (list, key) => list.includes(key) ? list.splice(list.indexOf(key), 1) : list.push(key);
 const val = id => $(id).value.trim();
 const actions = {
+  unlock: async () => {
+    const hash = await codeHash(val("code"));
+    if (hash !== data.lock) return toast("Wrong code");
+    me.key = hash; saveMe(); render();
+    if (location.hash.startsWith("#open/")) openShared();
+  },
+  setLock: async () => {
+    const code = val("newCode");
+    if (code.length < 4) return toast("Use at least 4 characters.");
+    const hash = await codeHash(code);
+    task(() => saveData(d => d.lock = hash));
+  },
+  removeLock: () => confirm("Remove the access code?") && task(() => saveData(d => d.lock = "")),
   open: i => openViewer(i),
   done: i => { flip(me.done, i.key); saveMe(); render(); },
   mark: i => { flip(me.marks, i.key); saveMe(); render(); },
