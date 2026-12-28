@@ -1,0 +1,679 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>राजस्थान जलवायु - Quiz (80 प्रश्न)</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-hover: #1d4ed8;
+      --text: #1f2937;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --correct: #16a34a;
+      --correct-bg: #dcfce7;
+      --wrong: #dc2626;
+      --wrong-bg: #fee2e2;
+      --warning: #d97706;
+      --warning-bg: #fef3c7;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', 'Noto Sans Devanagari', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      padding: 16px;
+    }
+
+    .container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    header {
+      background: linear-gradient(135deg, #1e3a8a, #2563eb);
+      color: #fff;
+      padding: 20px 24px;
+      border-radius: 14px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.2);
+    }
+
+    header h1 {
+      font-size: 1.5rem;
+      font-weight: 700;
+    }
+
+    .subtitle {
+      font-size: 0.9rem;
+      opacity: 0.9;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.92rem;
+    }
+
+    .card {
+      background: var(--card);
+      border-radius: 14px;
+      padding: 24px;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.06);
+      margin-bottom: 18px;
+    }
+
+    .progress-wrap {
+      background: #e5e7eb;
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: var(--primary);
+      width: 0%;
+      transition: width 0.3s ease;
+    }
+
+    .q-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      color: var(--muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+    }
+
+    .q-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: #111827;
+    }
+
+    .options {
+      display: grid;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      background: #fff;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 1rem;
+      font-family: inherit;
+      color: var(--text);
+      transition: all 0.18s ease;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary);
+      background: #eff6ff;
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-btn.correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532d;
+      font-weight: 600;
+    }
+
+    .option-btn.wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #7f1d1d;
+    }
+
+    .opt-key {
+      font-weight: 700;
+      min-width: 24px;
+    }
+
+    .note-box {
+      margin-top: 14px;
+      padding: 10px 14px;
+      background: var(--warning-bg);
+      border-left: 4px solid var(--warning);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: #92400e;
+      display: none;
+    }
+
+    .controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 22px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      font-family: inherit;
+      cursor: pointer;
+      transition: 0.18s ease;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-secondary {
+      background: #e5e7eb;
+      color: #1f2937;
+    }
+
+    .btn-secondary:hover {
+      background: #d1d5db;
+    }
+
+    .btn-danger {
+      background: #dc2626;
+      color: #fff;
+    }
+
+    .btn-danger:hover {
+      background: #b91c1c;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .palette-title {
+      font-size: 0.95rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      color: var(--muted);
+    }
+
+    .palette {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+      gap: 6px;
+    }
+
+    .p-btn {
+      height: 36px;
+      border: 1px solid var(--border);
+      background: #fff;
+      border-radius: 6px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .p-btn.current {
+      outline: 2px solid var(--primary);
+      outline-offset: 1px;
+    }
+
+    .p-btn.p-correct {
+      background: var(--correct);
+      color: #fff;
+      border-color: var(--correct);
+    }
+
+    .p-btn.p-wrong {
+      background: var(--wrong);
+      color: #fff;
+      border-color: var(--wrong);
+    }
+
+    .result-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 12px;
+      margin: 20px 0;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px;
+      text-align: center;
+    }
+
+    .stat-box .num {
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .stat-box.green .num { color: var(--correct); }
+    .stat-box.red .num { color: var(--wrong); }
+    .stat-box.gray .num { color: var(--muted); }
+
+    .review-item {
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+
+    .review-item:last-child {
+      border-bottom: none;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>राजस्थान जलवायु — क्विज़</h1>
+        <div class="subtitle">कुल 80 बहुविकल्पीय प्रश्न | तत्काल उत्तर एवं विश्लेषण सहित</div>
+      </div>
+      <div class="stats-bar">
+        <div class="badge" id="timer-display">⏱️ 00:00</div>
+        <div class="badge" id="score-display">✅ 0 / 80</div>
+      </div>
+    </header>
+
+    <!-- Quiz View -->
+    <div id="quiz-view">
+      <div class="card">
+        <div class="progress-wrap">
+          <div class="progress-bar" id="progress-bar"></div>
+        </div>
+        <div class="q-meta">
+          <span id="q-counter">प्रश्न 1 / 80</span>
+          <span id="q-status">अनुत्तरित</span>
+        </div>
+        <div class="q-text" id="q-text"></div>
+        <div class="options" id="options-container"></div>
+        <div class="note-box" id="note-box"></div>
+
+        <div class="controls">
+          <div>
+            <button class="btn btn-secondary" id="prev-btn">⬅ पिछला</button>
+            <button class="btn btn-primary" id="next-btn">अगला ➡</button>
+          </div>
+          <button class="btn btn-danger" id="submit-btn">क्विज़ समाप्त करें</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="palette-title">प्रश्न नेविगेशन पैनल (किसी भी प्रश्न पर सीधे जाएँ):</div>
+        <div class="palette" id="palette"></div>
+      </div>
+    </div>
+
+    <!-- Result View -->
+    <div id="result-view" class="hidden">
+      <div class="card">
+        <h2 style="text-align:center; margin-bottom:8px;">परिणाम सारांश</h2>
+        <p style="text-align:center; color:var(--muted);" id="time-taken"></p>
+        <div class="result-grid">
+          <div class="stat-box green">
+            <div class="num" id="res-correct">0</div>
+            <div>सही उत्तर</div>
+          </div>
+          <div class="stat-box red">
+            <div class="num" id="res-wrong">0</div>
+            <div>गलत उत्तर</div>
+          </div>
+          <div class="stat-box gray">
+            <div class="num" id="res-skipped">0</div>
+            <div>छोड़े गए</div>
+          </div>
+          <div class="stat-box">
+            <div class="num" id="res-percent">0%</div>
+            <div>प्रतिशत</div>
+          </div>
+        </div>
+        <div style="text-align:center; display:flex; justify-content:center; gap:12px; flex-wrap:wrap;">
+          <button class="btn btn-primary" id="restart-btn">🔄 फिर से शुरू करें</button>
+          <button class="btn btn-secondary" id="toggle-review-btn">📋 उत्तर समीक्षा देखें</button>
+        </div>
+      </div>
+
+      <div class="card hidden" id="review-card">
+        <h3 style="margin-bottom: 12px;">सभी प्रश्नों की उत्तर समीक्षा</h3>
+        <div id="review-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "कथन I: वायुमण्डल की दीर्घकालीन घटनाएँ जलवायु हैं। कथन II: अल्पकालीन घटनाएँ मौसम हैं।", options: ["केवल I", "केवल II", "दोनों सही", "दोनों गलत"], ans: 2 },
+      { q: "जलवायु का निर्धारण कितने वर्षों की औसत दशाओं से होता है?", options: ["10", "20", "30", "50"], ans: 2 },
+      { q: "राजस्थान में कौन-सी जलवायु है?", options: ["उष्ण-आर्द्र सम", "उपोष्ण-शुष्क विषम (महाद्वीपीय)", "शीतोष्ण सम", "ध्रुवीय"], ans: 1 },
+      { q: "उच्च अक्षांश (ध्रुवों) की ओर जाने पर तापमान?", options: ["बढ़ता है", "घटता है", "समान", "पहले घटता फिर बढ़ता"], ans: 1 },
+      { q: "I. अक्षांशीय विस्तार जलवायु विविधता दर्शाता है। II. देशान्तरीय अवस्थिति जलवायु को प्रभावित करती है।", options: ["केवल I", "केवल II", "दोनों", "कोई नहीं"], ans: 0 },
+      { q: "जलवायु को सर्वाधिक प्रभावित करने वाला कारक?", options: ["वर्षा", "आर्द्रता", "तापमान", "पवन"], ans: 2 },
+      { q: "सागर से दूरी के संबंध में सही कथन?", options: ["सागर के निकट निम्न आर्द्रता", "सागर के निकट उच्च आर्द्रता, महाद्वीपीय भागों में निम्न", "महाद्वीपीय भागों में उच्च आर्द्रता", "कोई प्रभाव नहीं"], ans: 1 },
+      { q: "उच्चावच और तापमान का सही संबंध?", options: ["उच्च उच्चावच = अधिक तापमान", "उच्च उच्चावच = कम तापमान", "निम्न उच्चावच = कम तापमान", "कोई संबंध नहीं"], ans: 1 },
+      { q: "पर्वतों की दिशा/स्थिति किसे प्रभावित करती है?", options: ["केवल पवन", "वर्षा की मात्रा एवं तापमान", "केवल आर्द्रता", "केवल दाब"], ans: 1 },
+      { q: "मौसमी (मानसूनी) हवाएँ किसे प्रभावित करती हैं?", options: ["तापमान", "आर्द्रता", "दाब", "ऊँचाई"], ans: 1 },
+      { q: "I. गर्म जल धाराएँ – उच्च आर्द्रता व वर्षा। II. ठण्डी जल धाराएँ – निम्न आर्द्रता व वर्षा।", options: ["केवल I", "केवल II", "दोनों सही", "दोनों गलत"], ans: 2 },
+      { q: "ऊपरी पवन संचरण के रूप में कौन मानसून को प्रभावित करती है?", options: ["लू", "जेट स्ट्रीम", "आँधी", "भभूल्या"], ans: 1 },
+      { q: "जलवायु वर्गीकरण के बारे में सही कथन?", options: ["सामान्य में 4 प्रकार", "सामान्य का आधार तापमान व वर्षा, 5 प्रकार", "व्यक्तिगत में केवल कोपेन", "सामान्य का आधार केवल वनस्पति"], ans: 1 },
+      { q: "सुमेलित: A. कोपेन B. त्रिवार्था C. थॉर्नथ्वेट | P. वर्षा Q. वनस्पति, वर्षा, तापमान R. तापमान, वाष्पीकरण, वर्षा", options: ["A-Q B-P C-R", "A-P B-Q C-R", "A-Q B-R C-P", "A-R B-P C-Q"], ans: 0 },
+      { q: "सामान्य वर्गीकरण में 80–120 सेमी वर्षा वाला क्षेत्र?", options: ["मरुस्थल", "अरावली", "पूर्वी मैदान", "हाड़ौती-माही बेसिन"], ans: 3 },
+      { q: "सुमेलित: A. 0–20 सेमी B. 20–40 C. 40–60 D. 60–80 | P. आर्द्र–पूर्वी मैदान Q. उपार्द्र–अरावली R. शुष्क कटिबन्धीय–मरुस्थल S. अर्द्धशुष्क–मरुस्थल", options: ["A-R B-S C-Q D-P", "A-S B-R C-Q D-P", "A-R B-S C-P D-Q", "A-R B-Q C-S D-P"], ans: 0 },
+      { q: "कोपेन: I. राजस्थान में D व E प्रकार नहीं। II. आधार वनस्पति, तापमान, वर्षा। III. जलवायु 4 भागों में बँटी है।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "कोपेन में w, h, g का अर्थ?", options: ["w = शुष्क शीत ऋतु; h = औसत ताप 18°C से अधिक; g = गंगा तुल्य मैदान", "w = आर्द्र ग्रीष्म; h = ताप 18°C से कम; g = गर्म", "w = शुष्क ग्रीष्म; h = ठण्डी; g = गंगा तुल्य", "w = शीत लहर; h = हिम; g = ग्रीष्म"], ans: 0 },
+      { q: "कोपेन के 'Aw' प्रदेश के बारे में सही कथन?", options: ["मरुद्भिद वनस्पति", "सवाना वनस्पति व उष्ण आर्द्र तुल्य जलवायु", "केवल जैसलमेर में", "वर्षा सबसे कम"], ans: 1, note: "विस्तार: वागड़ व दक्षिणी हाड़ौती" },
+      { q: "BWhw प्रदेश: I. उष्ण शुष्क मरुस्थल तुल्य जलवायु। II. कंटीली वनस्पति (नागफनी, डंडाथोर)। III. वर्षा कम, वनस्पति सघनता कम। IV. विस्तार: जैसलमेर, बीकानेर, चूरू, श्रीगंगानगर, हनुमानगढ़।", options: ["I, II", "I, II, III", "II, III, IV", "I, II, III, IV"], ans: 3 },
+      { q: "BShw प्रदेश के बारे में सही कथन?", options: ["मरुद्भिद वनस्पति", "स्टेपी (छोटी घास) वनस्पति, अर्द्धशुष्क जलवायु", "सवाना वनस्पति", "सर्वाधिक वन सघनता"], ans: 1 },
+      { q: "कौन-सा क्षेत्र BShw में नहीं आता?", options: ["लूनी बेसिन", "नागौर", "शेखावाटी", "अलवर"], ans: 3 },
+      { q: "कोपेन के अनुसार राजस्थान का सबसे बड़ा जलवायु प्रदेश?", options: ["Aw", "BWhw", "BShw", "Cwg"], ans: 2 },
+      { q: "'Cwg' प्रदेश के बारे में सही कथन?", options: ["उपोष्ण-उपार्द्र; वनस्पति शुष्क मानसूनी/पतझड़", "उष्ण-शुष्क; कंटीली", "उष्ण-आर्द्र; सवाना", "शुष्क; स्टेपी"], ans: 0 },
+      { q: "Cwg में कृषि उत्पादकता व जनघनत्व अधिक होने का कारण?", options: ["अधिक ऊँचाई", "उपजाऊ जलोढ़ मृदा", "कम वर्षा", "बालू"], ans: 1 },
+      { q: "कौन-सा जिला Cwg में नहीं आता?", options: ["अलवर", "जयपुर", "टोंक", "जैसलमेर"], ans: 3 },
+      { q: "सुमेलित (कोपेन–त्रिवार्था–वर्षा): A. Aw B. BWhw C. BShw D. Cwg | P. BSh–30 सेमी Q. Caw–70 सेमी R. BWh–10 सेमी S. Aw–100 सेमी", options: ["A-S B-R C-P D-Q", "A-R B-S C-P D-Q", "A-S B-R C-Q D-P", "A-Q B-R C-P D-S"], ans: 0 },
+      { q: "त्रिवार्था: I. आधार वर्षा। II. 4 भाग। III. 'a' = गर्म ग्रीष्म ऋतु।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "थॉर्नथ्वेट के वर्गीकरण का आधार?", options: ["केवल वर्षा", "वनस्पति, तापमान, वर्षा", "तापमान, वाष्पीकरण, वर्षा", "केवल तापमान"], ans: 2 },
+      { q: "थॉर्नथ्वेट की वर्षा शब्दावली में सही मिलान?", options: ["A = अति आर्द्र, B = आर्द्र, C = उपार्द्र, D = अर्द्धशुष्क, E = शुष्क", "A = शुष्क … E = अति आर्द्र", "A = आर्द्र, B = अति आर्द्र, C = उपार्द्र, D = शुष्क, E = अर्द्धशुष्क", "A = अति आर्द्र, B = उपार्द्र, C = आर्द्र, D = शुष्क, E = अर्द्धशुष्क"], ans: 0, note: "राजस्थान में A व B नहीं" },
+      { q: "A' और B' का अर्थ?", options: ["A' = उच्च ताप, B' = मध्य ताप", "A' = मध्य, B' = उच्च", "A' = निम्न, B' = उच्च", "A' = उच्च, B' = निम्न"], ans: 0 },
+      { q: "'CA'w' (उपार्द्र) प्रदेश के प्रमुख क्षेत्र?", options: ["वागड़ व हाड़ौती", "जैसलमेर, बाड़मेर", "श्रीगंगानगर, हनुमानगढ़", "अलवर, भरतपुर"], ans: 0 },
+      { q: "थॉर्नथ्वेट के अनुसार सबसे बड़ा जलवायु प्रदेश?", options: ["CA'w", "DA'w", "DB'w", "EA'd"], ans: 1 },
+      { q: "सुमेलित: A. DB'w B. EA'd C. CA'w D. DA'w | P. उत्तर: श्रीगंगानगर, हनुमानगढ़, बीकानेर, चूरू Q. पश्चिम: जैसलमेर, बाड़मेर, प. जोधपुर, द.प. बीकानेर R. वागड़ व हाड़ौती S. मध्य-पूर्व अर्द्धशुष्क", options: ["A-P B-Q C-R D-S", "A-Q B-P C-R D-S", "A-P B-Q C-S D-R", "A-R B-P C-Q D-S"], ans: 0 },
+      { q: "व्यक्तिगत वर्गीकरणों में अधिक मान्य?", options: ["कोपेन", "त्रिवार्था", "थॉर्नथ्वेट", "सामान्य"], ans: 2 },
+      { q: "सुमेलित (ऋतु–समय): A. ग्रीष्म B. वर्षा C. शरद D. शीत | P. जून–सितम्बर Q. अक्टूबर–नवम्बर R. दिसम्बर–फरवरी S. मार्च–जून", options: ["A-S B-P C-Q D-R", "A-P B-S C-Q D-R", "A-S B-P C-R D-Q", "A-Q B-P C-S D-R"], ans: 0 },
+      { q: "'लू': I. गर्म, शुष्क हवा। II. कारण अभिवहनीय (क्षैतिज) प्रवाह। III. सर्वाधिक प्रभावित उत्तरी-पश्चिमी राजस्थान, सर्वाधिक बाड़मेर।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "'आँधी': I. धूलभरी, आर्द्रता युक्त। II. कारण संवहनीय प्रवाह। III. दिशा पश्चिम से उत्तर-पूर्व। IV. सर्वाधिक प्रभावित श्रीगंगानगर (27 दिन)।", options: ["I, II, III", "II, III, IV", "I, III, IV", "I, II, III, IV"], ans: 3 },
+      { q: "तापमान बढ़ाने वाली और घटाने वाली घटना क्रमशः?", options: ["आँधी, लू", "लू, आँधी", "भभूल्या, लू", "लू, भभूल्या"], ans: 1 },
+      { q: "'भभूल्या' के बारे में सही कथन?", options: ["धूल भरी चक्रवातीय हवा", "केन्द्र में उच्च, परिधि में निम्न वायुदाब", "सर्वाधिक प्रभावित श्रीगंगानगर", "शीत ऋतु की घटना"], ans: 0, note: "सर्वाधिक प्रभावित: बीकानेर" },
+      { q: "राजस्थान का सबसे गर्म महीना?", options: ["मई", "जून", "जुलाई", "अप्रैल"], ans: 1 },
+      { q: "सर्वाधिक गर्म जिला व स्थान?", options: ["जैसलमेर–पोकरण", "चूरू–फलौदी", "बीकानेर–फलौदी", "श्रीगंगानगर–चूरू"], ans: 1 },
+      { q: "ग्रीष्म में सबसे ठण्डा जिला/स्थान व कारण?", options: ["सिरोही–माउंट आबू; उच्चावच (अधिक ऊँचाई)", "उदयपुर–माउंट आबू; सागर से दूरी", "सिरोही–जैसलमेर; अक्षांश", "बाँसवाड़ा–माउंट आबू; वर्षा"], ans: 0 },
+      { q: "तापान्तर: I. उच्चतम व न्यूनतम तापमान का अन्तर। II. 40°C व 18°C हो तो तापान्तर 22°C।", options: ["केवल I", "केवल II", "दोनों सही", "दोनों गलत"], ans: 2 },
+      { q: "सर्वाधिक तापान्तर दैनिक व वार्षिक आधार पर क्रमशः?", options: ["चूरू, जैसलमेर", "जैसलमेर, चूरू", "बीकानेर, चूरू", "जैसलमेर, बीकानेर"], ans: 1 },
+      { q: "'मानसून' का मूल शब्द?", options: ["मौसिम – अरबी", "मौसम – फारसी", "मौसिम – संस्कृत", "मानसिम – अरबी"], ans: 0 },
+      { q: "'मानसून' शब्द के जनक?", options: ["अल बरूनी", "अल मसूदी", "इब्नबतूता", "अलबेरूनी"], ans: 1 },
+      { q: "मानसून का अर्थ?", options: ["केवल वर्षा ऋतु", "ऋतु में परिवर्तन/मौसमी हवाओं की दिशा में परिवर्तन", "जेट स्ट्रीम की दिशा", "केवल ग्रीष्मकालीन पवन"], ans: 1 },
+      { q: "I. राजस्थान का मानसून दक्षिण-पश्चिम मानसून है, हिन्द महासागर से आता है। II. तमिलनाडु, दक्षिणी आंध्र, पूर्वी कर्नाटक में लौटते मानसून से वर्षा।", options: ["केवल I", "केवल II", "दोनों सही", "दोनों गलत"], ans: 2 },
+      { q: "भारत में मानसून का प्रथम आगमन?", options: ["अण्डमान-निकोबार, 22 मई; केरल, 1 जून", "केरल, 22 मई; अण्डमान, 1 जून", "अण्डमान, 1 जून; केरल, 22 मई", "लक्षद्वीप, 22 मई; गोवा, 1 जून"], ans: 0 },
+      { q: "राजस्थान में मानसून का सबसे पहले आगमन?", options: ["बाँसवाड़ा, डूँगरपुर – 25 जून", "झालावाड़ – 15 जून", "जैसलमेर – 30 जून", "अलवर – 25 जुलाई"], ans: 0 },
+      { q: "निवर्तन तिथियाँ: I. राजस्थान से 30 सितम्बर। II. उत्तरी भारत से 30 सितम्बर। III. सम्पूर्ण भारत से 31 अक्टूबर।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "राजस्थान में मानसून की प्रकृति?", options: ["जल्दी आना, देर से लौटना", "देरी से आना, जल्दी लौटना", "समय पर आना-जाना", "केवल लौटना"], ans: 1 },
+      { q: "सुमेलित: A. पश्चिमी घाट B. हिमाचल C. पूर्वी हिमालय D. शिवालिक | P. अरब सागरीय Q. बंगाल की खाड़ी", options: ["A-P B-P C-Q D-Q", "A-Q B-P C-P D-Q", "A-P B-Q C-Q D-P", "A-P B-P C-P D-Q"], ans: 0 },
+      { q: "हिमाचल शाखा: I. राजस्थान में सर्वप्रथम वर्षा लाती है। II. अरावली के समानान्तर होने से अधिक वर्षा नहीं। III. अरब सागरीय शाखा आर्द्रता का प्रमुख स्रोत।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "सर्वाधिक वर्षा कराने वाली शाखा और भाग?", options: ["बंगाल की खाड़ी/शिवालिक; दक्षिणी-पूर्वी भाग", "अरब सागरीय; उत्तर-पश्चिम", "हिमाचल; दक्षिण-पश्चिम", "बंगाल की खाड़ी; पश्चिमी भाग"], ans: 0 },
+      { q: "बंगाल की खाड़ी से आने वाली पूर्वी मानसूनी हवाएँ?", options: ["पूरवाई", "पछुआ", "लू", "मावठ"], ans: 0 },
+      { q: "मानसून का सर्वाधिक प्रभाव कहाँ?", options: ["बाँसवाड़ा/झालावाड़ (लगभग 100 सेमी); माउंट आबू (150 सेमी)", "जैसलमेर; सम", "उदयपुर; माउंट आबू (200 सेमी)", "कोटा; बारां"], ans: 0 },
+      { q: "न्यूनतम प्रभाव वाला जिला/स्थान और औसत वार्षिक वर्षा?", options: ["जैसलमेर/बीकानेर (10 सेमी); सम; 57.5 सेमी", "चूरू; फलौदी; 75 सेमी", "जोधपुर; पोकरण; 50 सेमी", "बाड़मेर; सम; 100 सेमी"], ans: 0 },
+      { q: "I. मानसून की दिशा दक्षिणी-पश्चिमी। II. आगे बढ़ने की दिशा उत्तर-पूर्व। III. न्यूनतम से अधिक वर्षा की ओर दिशा पश्चिम से दक्षिण-पूर्व।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "एक समान वर्षा वाले स्थानों को मिलाने वाली रेखा?", options: ["समताप", "समवायुदाब", "समवर्षा", "समोच्च"], ans: 2 },
+      { q: "25 सेमी वर्षा रेखा: I. मरुस्थल को दो भागों में बाँटती है। II. शुष्क मरुस्थल लगभग 1 लाख km²। III. अर्द्धशुष्क मरुस्थल लगभग 75,000 km²।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "राजस्थान को दो बराबर भागों में बाँटने वाली व प. मरुस्थल की पूर्वी सीमा बनाने वाली रेखा?", options: ["25 सेमी", "40 सेमी", "50 सेमी", "60 सेमी"], ans: 1 },
+      { q: "अरावली पर स्थित, पूर्वी मैदान व पश्चिमी मरुस्थल को अलग करने वाली रेखा?", options: ["25 सेमी", "40 सेमी", "50 सेमी", "80 सेमी"], ans: 2 },
+      { q: "10 सेमी समवर्षा रेखा?", options: ["जैसलमेर, फलौदी, बीकानेर", "बाड़मेर, जोधपुर, नागौर", "जालौर, पाली, सीकर", "झालावाड़, बाँसवाड़ा, प्रतापगढ़"], ans: 0 },
+      { q: "30 सेमी समवर्षा रेखा?", options: ["जैसलमेर, फलौदी, बीकानेर", "बाड़मेर, जोधपुर, नागौर, चूरू, हनुमानगढ़", "जालौर, पाली, सीकर, झुंझुनूं", "उदयपुर, राजसमंद, भीलवाड़ा"], ans: 1 },
+      { q: "40 सेमी समवर्षा रेखा?", options: ["जालौर, पाली, डीडवाना-कुचामन, सीकर, झुंझुनूं", "उदयपुर, राजसमंद, अजमेर", "डूँगरपुर, बूँदी, करौली", "बाँसवाड़ा, कोटा, बारां"], ans: 0 },
+      { q: "सुमेलित: A. 60 सेमी B. 70 सेमी C. 80 सेमी D. 90 सेमी | P. बाँसवाड़ा, डूँगरपुर, उदयपुर, चित्तौड़गढ़, कोटा, बारां Q. झालावाड़, बाँसवाड़ा, प्रतापगढ़ R. उदयपुर, राजसमंद, भीलवाड़ा, अजमेर, जयपुर, कोटपूतली-बहरोड़ S. डूँगरपुर, उदयपुर, चित्तौड़गढ़, भीलवाड़ा, बूँदी, सवाई माधोपुर, करौली, धौलपुर", options: ["A-R B-S C-P D-Q", "A-S B-R C-P D-Q", "A-R B-S C-Q D-P", "A-P B-S C-R D-Q"], ans: 0 },
+      { q: "कौन-सा जिला 90 सेमी समवर्षा रेखा पर है?", options: ["जैसलमेर", "झालावाड़", "जयपुर", "नागौर"], ans: 1 },
+      { q: "मानसून की अनिश्चितता और वर्षा का सही संबंध?", options: ["अधिक वर्षा = अनिश्चितता अधिक", "अधिक वर्षा = अनिश्चितता कम; कम वर्षा = अनिश्चितता अधिक", "कोई संबंध नहीं", "कम वर्षा = अनिश्चितता कम"], ans: 1 },
+      { q: "परिवर्तनशीलता: I. वार्षिक आधार पर उच्च वर्षा = अधिक परिवर्तनशीलता। II. वर्षा ऋतु में उच्च वर्षा = कम परिवर्तनशीलता, कम वर्षा = अधिक।", options: ["केवल I", "केवल II", "दोनों सही", "दोनों गलत"], ans: 2 },
+      { q: "'मानसून निवर्तन' क्या है और शरद ऋतु कब?", options: ["मानसून के लौटने की घटना; अक्टूबर–नवम्बर", "आने की घटना; जून–सितम्बर", "शीत लहर; दिसम्बर–फरवरी", "लू; मार्च–जून"], ans: 0 },
+      { q: "'कार्तिक/अक्टूबर हीट': I. निवर्तन के दौरान अचानक तापमान बढ़ना। II. कारण: वायुमण्डलीय आर्द्रता कम, भूमि की आर्द्रता बढ़ना।", options: ["केवल I", "केवल II", "दोनों सही", "दोनों गलत"], ans: 2 },
+      { q: "'मावठ': I. शीत ऋतु की वर्षा। II. भूमध्य सागर से पश्चिमी विक्षोभ (जेट स्ट्रीम) द्वारा। III. समय दिसम्बर से मार्च।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "मावठ से प्रभावित क्षेत्र और लाभान्वित फसल?", options: ["श्रीगंगानगर, हनुमानगढ़, बीकानेर; रबी (गेहूँ)", "उदयपुर, डूँगरपुर, बाँसवाड़ा; खरीफ", "कोटा, बारां, झालावाड़; खरीफ", "जैसलमेर, बाड़मेर, जोधपुर; जायद"], ans: 0 },
+      { q: "कुल वार्षिक वर्षा में मानसूनी और मावठ का हिस्सा?", options: ["80% – 20%", "90% – 10%", "70% – 30%", "95% – 5%"], ans: 1 },
+      { q: "'शीत लहर': I. हिमालय की ओर से आने वाली हवाएँ। II. दिशा उत्तर-पूर्व से दक्षिण-पश्चिम। III. सर्वाधिक प्रभावित चूरू, फिर सीकर व बीकानेर।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "शीत ऋतु का सबसे ठण्डा महीना?", options: ["दिसम्बर", "जनवरी", "फरवरी", "मार्च"], ans: 1 },
+      { q: "समवायुदाब रेखाएँ: I. एक समान वायुदाब वाले स्थानों को मिलाती हैं। II. जनवरी में तापमान कम, वायुदाब अधिक (1018, 1019 Mb)। III. जुलाई में तापमान अधिक, वायुदाब कम (997–1000 Mb)।", options: ["I, II", "II, III", "I, III", "I, II, III"], ans: 3 },
+      { q: "समताप रेखाएँ क्या हैं?", options: ["समान वर्षा वाले स्थानों की रेखाएँ", "समान वायुदाब की रेखाएँ", "समान तापमान वाले स्थानों की रेखाएँ", "समान ऊँचाई की रेखाएँ"], ans: 2 }
+    ];
+
+    const labels = ["a", "b", "c", "d"];
+    let currentIdx = 0;
+    let userAnswers = new Array(questions.length).fill(null);
+    let seconds = 0;
+    let timerInterval = null;
+
+    const timerDisplay = document.getElementById("timer-display");
+    const scoreDisplay = document.getElementById("score-display");
+    const progressBar = document.getElementById("progress-bar");
+    const qCounter = document.getElementById("q-counter");
+    const qStatus = document.getElementById("q-status");
+    const qText = document.getElementById("q-text");
+    const optionsContainer = document.getElementById("options-container");
+    const noteBox = document.getElementById("note-box");
+    const prevBtn = document.getElementById("prev-btn");
+    const nextBtn = document.getElementById("next-btn");
+    const submitBtn = document.getElementById("submit-btn");
+    const palette = document.getElementById("palette");
+
+    function formatTime(sec) {
+      const m = String(Math.floor(sec / 60)).padStart(2, "0");
+      const s = String(sec % 60).padStart(2, "0");
+      return `${m}:${s}`;
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      seconds = 0;
+      timerDisplay.textContent = "⏱️ 00:00";
+      timerInterval = setInterval(() => {
+        seconds++;
+        timerDisplay.textContent = `⏱️ ${formatTime(seconds)}`;
+      }, 1000);
+    }
+
+    function buildPalette() {
+      palette.innerHTML = "";
+      questions.forEach((_, i) => {
+        const btn = document.createElement("button");
+        btn.className = "p-btn";
+        btn.textContent = i + 1;
+        btn.addEventListener("click", () => {
+          currentIdx = i;
+          renderQuestion();
+        });
+        palette.appendChild(btn);
+      });
+    }
+
+    function updatePaletteAndScore() {
+      let correctCount = 0;
+      let answeredCount = 0;
+      const pBtns = palette.querySelectorAll(".p-btn");
+
+      userAnswers.forEach((ans, i) => {
+        pBtns[i].classList.remove("current", "p-correct", "p-wrong");
+        if (i === currentIdx) pBtns[i].classList.add("current");
+        if (ans !== null) {
+          answeredCount++;
+          if (ans === questions[i].ans) {
+            correctCount++;
+            pBtns[i].classList.add("p-correct");
+          } else {
+            pBtns[i].classList.add("p-wrong");
+          }
+        }
+      });
+
+      scoreDisplay.textContent = `✅ ${correctCount} / ${questions.length}`;
+      progressBar.style.width = `${(answeredCount / questions.length) * 100}%`;
+    }
+
+    function renderQuestion() {
+      const item = questions[currentIdx];
+      const chosen = userAnswers[currentIdx];
+
+      qCounter.textContent = `प्रश्न ${currentIdx + 1} / ${questions.length}`;
+      qText.textContent = item.q;
+      optionsContainer.innerHTML = "";
+      noteBox.style.display = "none";
+
+      if (chosen === null) {
+        qStatus.textContent = "अनुत्तरित";
+        qStatus.style.color = "#6b7280";
+      } else if (chosen === item.ans) {
+        qStatus.textContent = "सही उत्तर ✅";
+        qStatus.style.color = "#16a34a";
+      } else {
+        qStatus.textContent = "गलत उत्तर ❌";
+        qStatus.style.color = "#dc2626";
+      }
+
+      item.options.forEach((optText, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.innerHTML = `<span class="opt-key">(${labels[idx]})</span><span>${optText}</span>`;
+
+        if (chosen !== null) {
+          btn.disabled = true;
+          if (idx === item.ans) btn.classList.add("correct");
+          else if (idx === chosen) btn.classList.add("wrong");
+        } else {
+          btn.addEventListener("click", () => selectOption(idx));
+        }
+        optionsContainer.appendChild(btn);
+      });
+
+      if (chosen !== null && item.note) {
+        noteBox.textContent = `नोट: ${item.note}`;
+        noteBox.style.display = "block";
+      }
+
+      prevBtn.disabled = currentIdx === 0;
+      nextBtn.disabled = currentIdx === questions.length - 1;
+      updatePaletteAndScore();
+    }
+
+    function selectOption(idx) {
+      if (userAnswers[currentIdx] !== null) return;
+      userAnswers[currentIdx] = idx;
+      renderQuestion();
+    }
+
+    function showResults() {
+      clearInterval(timerInterval);
+      let correct = 0, wrong = 0, skipped = 0;
+
+      userAnswers.forEach((ans, i) => {
+        if (ans === null) skipped++;
+        else if (ans === questions[i].ans) correct++;
+        else wrong++;
+      });
+
+      const percent = ((correct / questions.length) * 100).toFixed(1);
+      document.getElementById("res-correct").textContent = correct;
+      document.getElementById("res-wrong").textContent = wrong;
+      document.getElementById("res-skipped").textContent = skipped;
+      document.getElementById("res-percent").textContent = `${percent}%`;
+      document.getElementById("time-taken").textContent = `कुल समय: ${formatTime(seconds)}`;
+
+      const reviewList = document.getElementById("review-list");
+      reviewList.innerHTML = "";
+      questions.forEach((item, i) => {
+        const ua = userAnswers[i];
+        const statusIcon = ua === null ? "⚪ छोड़ा गया" : ua === item.ans ? "✅ सही" : "❌ गलत";
+        const uaText = ua === null ? "कोई नहीं" : `(${labels[ua]}) ${item.options[ua]}`;
+        const div = document.createElement("div");
+        div.className = "review-item";
+        div.innerHTML = `
+          <div><strong>Q${i + 1}.</strong> ${item.q}</div>
+          <div style="font-size:0.93rem; margin-top:4px;">
+            आपका उत्तर: <strong>${uaText}</strong> — ${statusIcon} |
+            सही उत्तर: <strong style="color:#16a34a;">(${labels[item.ans]}) ${item.options[item.ans]}</strong>
+            ${item.note ? `<br><span style="color:#92400e;">नोट: ${item.note}</span>` : ""}
+          </div>
+        `;
+        reviewList.appendChild(div);
+      });
+
+      document.getElementById("quiz-view").classList.add("hidden");
+      document.getElementById("result-view").classList.remove("hidden");
+    }
+
+    prevBtn.addEventListener("click", () => {
+      if (currentIdx > 0) {
+        currentIdx--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (currentIdx < questions.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      }
+    });
+
+    submitBtn.addEventListener("click", () => {
+      const answered = userAnswers.filter(x => x !== null).length;
+      if (answered < questions.length) {
+        if (!confirm(`आपने ${answered} / ${questions.length} प्रश्न हल किए हैं। क्या आप क्विज़ समाप्त करना चाहते हैं?`)) return;
+      }
+      showResults();
+    });
+
+    document.getElementById("restart-btn").addEventListener("click", () => {
+      currentIdx = 0;
+      userAnswers = new Array(questions.length).fill(null);
+      document.getElementById("review-card").classList.add("hidden");
+      document.getElementById("result-view").classList.add("hidden");
+      document.getElementById("quiz-view").classList.remove("hidden");
+      startTimer();
+      renderQuestion();
+    });
+
+    document.getElementById("toggle-review-btn").addEventListener("click", () => {
+      document.getElementById("review-card").classList.toggle("hidden");
+    });
+
+    buildPalette();
+    startTimer();
+    renderQuestion();
+  </script>
+</body>
+</html>
