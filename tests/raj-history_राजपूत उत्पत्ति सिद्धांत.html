@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>राजस्थान का इतिहास: राजपूतों की उत्पत्ति के सिद्धांत - Quiz</title>
+    <style>
+        :root {
+            --primary: #2563eb;
+            --primary-dark: #1d4ed8;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --correct-text: #15803d;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+            --wrong-text: #b91c1c;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            line-height: 1.6;
+            padding-bottom: 80px;
+        }
+
+        header {
+            background: linear-gradient(135deg, #1e3a8a, #2563eb);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        header h1 {
+            font-size: 1.4rem;
+            margin-bottom: 8px;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 6px 16px;
+            border-radius: 20px;
+            display: inline-flex;
+        }
+
+        .scoreboard span {
+            font-weight: 600;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .section-header {
+            background-color: #e0e7ff;
+            color: #1e3a8a;
+            padding: 12px 18px;
+            border-left: 5px solid var(--primary);
+            border-radius: 6px;
+            margin: 30px 0 15px 0;
+            font-size: 1.15rem;
+            font-weight: 700;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 18px;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            transition: transform 0.2s;
+        }
+
+        .question-text {
+            font-size: 1.08rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #0f172a;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .options-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .option-btn {
+            background: #ffffff;
+            border: 2px solid var(--border-color);
+            border-radius: 8px;
+            padding: 12px 15px;
+            text-align: left;
+            font-size: 0.98rem;
+            color: var(--text-main);
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background-color: #eff6ff;
+        }
+
+        .option-btn:disabled {
+            cursor: default;
+        }
+
+        .option-btn.correct {
+            background-color: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: var(--correct-text) !important;
+            font-weight: 600;
+        }
+
+        .option-btn.wrong {
+            background-color: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: var(--wrong-text) !important;
+        }
+
+        .feedback {
+            margin-top: 12px;
+            font-size: 0.92rem;
+            font-weight: 600;
+            display: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.correct-msg {
+            background-color: #f0fdf4;
+            color: var(--correct-text);
+            border: 1px solid #bbf7d0;
+        }
+
+        .feedback.wrong-msg {
+            background-color: #fef2f2;
+            color: var(--wrong-text);
+            border: 1px solid #fecaca;
+        }
+
+        .controls {
+            text-align: center;
+            margin-top: 30px;
+        }
+
+        .reset-btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 8px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+            transition: background 0.2s;
+        }
+
+        .reset-btn:hover {
+            background-color: var(--primary-dark);
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>राजस्थान का इतिहास: राजपूतों की उत्पत्ति के सिद्धांत (MCQ टेस्ट)</h1>
+    <div class="scoreboard">
+        <div>कुल प्रश्न: <span id="total-q">50</span></div>
+        <div>हल किए: <span id="attempted-q">0</span></div>
+        <div>सही: <span id="correct-q" style="color: #86efac;">0</span></div>
+        <div>गलत: <span id="wrong-q" style="color: #fca5a5;">0</span></div>
+    </div>
+</header>
+
+<div class="container" id="quiz-container"></div>
+
+<div class="controls">
+    <button class="reset-btn" onclick="resetQuiz()">क्विज़ रीसेट करें (Reset Quiz)</button>
+</div>
+
+<script>
+    const quizData = [
+        // भाग - 1
+        { section: "भाग - 1: राजपूत काल एवं सामान्य तथ्य", q: "प्रश्न 1. भारतीय इतिहास में राजपूत काल सामान्यतः किस अवधि को माना जाता है?", options: ["(A) 500-1000 ईस्वी", "(B) 647-1192 ईस्वी", "(C) 712-1206 ईस्वी", "(D) 750-1300 ईस्वी"], ans: 1 },
+        { q: "प्रश्न 2. राजपूतों के कुल कितने राजवंश माने गए हैं?", options: ["(A) 24", "(B) 32", "(C) 36", "(D) 48"], ans: 2 },
+        { q: "प्रश्न 3. राजपूतों की उत्पत्ति के संबंध में कितने प्रमुख सिद्धांतों का उल्लेख दिए गए पाठ में है?", options: ["(A) 4", "(B) 5", "(C) 6", "(D) 7"], ans: 2 },
+        { q: "प्रश्न 4. राजपूतों को वैदिक आर्यों का वंशज मानने वाले इतिहासकार कौन हैं?", options: ["(A) जेम्स टॉड एवं वी.ए. स्मिथ", "(B) जी. एच. ओझा एवं सी.वी. वैद्य", "(C) डी. आर. भण्डारकर एवं कनिंघम", "(D) चन्दरबरदाई एवं मुहणोत नैणसी"], ans: 1 },
+        { q: "प्रश्न 5. राजपूतों की उत्पत्ति का सर्वाधिक मान्य मत किसे बताया गया है?", options: ["(A) विदेशी उत्पत्ति", "(B) अग्निकुण्ड उत्पत्ति", "(C) वैदिक आर्य उत्पत्ति", "(D) ब्राह्मण उत्पत्ति"], ans: 2 },
+
+        // भाग - 2
+        { section: "भाग - 2: ब्राह्मण उत्पत्ति का सिद्धांत", q: "प्रश्न 6. राजपूतों की उत्पत्ति ब्राह्मणों से मानने वाले इतिहासकार कौन थे?", options: ["(A) गोपीनाथ शर्मा", "(B) जेम्स टॉड", "(C) वी.ए. स्मिथ", "(D) सी.वी. वैद्य"], ans: 0 },
+        { q: "प्रश्न 7. निम्नलिखित में से किस इतिहासकार ने राजपूतों की उत्पत्ति ब्राह्मणों से बताई?", options: ["(A) डी. आर. भण्डारकर", "(B) जी. एच. ओझा", "(C) सी.वी. वैद्य", "(D) जयानक"], ans: 0 },
+        { q: "प्रश्न 8. डॉ. दशरथ शर्मा ने प्रारंभ में किस सिद्धांत का खंडन किया था?", options: ["(A) अग्निकुण्ड उत्पत्ति", "(B) ब्राह्मण उत्पत्ति", "(C) विदेशी उत्पत्ति", "(D) मिश्रित उत्पत्ति"], ans: 1 },
+        { q: "प्रश्न 9. डॉ. दशरथ शर्मा ने बाद में किस सिद्धांत का समर्थन किया?", options: ["(A) ब्राह्मण उत्पत्ति", "(B) विदेशी उत्पत्ति", "(C) अग्निकुण्ड उत्पत्ति", "(D) मिश्रित उत्पत्ति"], ans: 0 },
+        { q: "प्रश्न 10. डॉ. भण्डारकर ने बिजौलिया अभिलेख के आधार पर चौहानों को किस गोत्रीय ब्राह्मण बताया?", options: ["(A) भारद्वाज", "(B) वशिष्ठ", "(C) वत्स", "(D) गौतम"], ans: 2 },
+        { q: "प्रश्न 11. निम्नलिखित में से कौन-सा अभिलेख ब्राह्मण उत्पत्ति के सिद्धांत के संदर्भ में उल्लेखित है?", options: ["(A) बिजौलिया अभिलेख", "(B) हाथीगुम्फा अभिलेख", "(C) जूनागढ़ अभिलेख", "(D) प्रयाग प्रशस्ति"], ans: 0 },
+        { q: "प्रश्न 12. निम्नलिखित में से कौन-सा स्रोत राजपूतों की ब्राह्मण उत्पत्ति के सिद्धांत से संबंधित है?", options: ["(A) मण्डौर प्रशस्ति", "(B) ऐहोल अभिलेख", "(C) नासिक अभिलेख", "(D) मास्की अभिलेख"], ans: 0 },
+        { q: "प्रश्न 13. राजपूतों की ब्राह्मण उत्पत्ति के सिद्धांत से संबंधित इतिहासकार कौन-सा समूह है?", options: ["(A) जेम्स टॉड, कनिंघम, वी.ए. स्मिथ", "(B) गोपीनाथ शर्मा, दशरथ शर्मा, डी. आर. भण्डारकर", "(C) ओझा, वैद्य, जयानक", "(D) चन्दरबरदाई, मुहणोत नैणसी, सूर्यमल मिश्रण"], ans: 1 },
+
+        // भाग - 3
+        { section: "भाग - 3: विदेशी उत्पत्ति का सिद्धांत", q: "प्रश्न 14. राजपूतों की विदेशी उत्पत्ति का सिद्धांत सर्वप्रथम किसने दिया?", options: ["(A) वी.ए. स्मिथ", "(B) कनिंघम", "(C) कर्नल जेम्स टॉड", "(D) डी. आर. भण्डारकर"], ans: 2 },
+        { q: "प्रश्न 15. कर्नल जेम्स टॉड ने राजपूतों को मुख्यतः किस विदेशी जाति से संबंधित माना?", options: ["(A) शक एवं सीथियन", "(B) मंगोल एवं तुर्क", "(C) यूनानी एवं पारसी", "(D) अरब एवं अफगान"], ans: 0 },
+        { q: "प्रश्न 16. राजपूतों को शक एवं सीथियन मानने वाले इतिहासकार कौन थे?", options: ["(A) जेम्स टॉड एवं विलियम क्रुक", "(B) ओझा एवं वैद्य", "(C) दशरथ शर्मा एवं गोपीनाथ शर्मा", "(D) जयानक एवं चन्दरबरदाई"], ans: 0 },
+        { q: "प्रश्न 17. कनिंघम ने राजपूतों का संबंध किस जाति से बताया?", options: ["(A) हूण", "(B) यूची", "(C) शक", "(D) सीथियन"], ans: 1 },
+        { q: "प्रश्न 18. कनिंघम ने यूची जाति के आधार पर राजपूतों का संबंध किससे जोड़ा?", options: ["(A) मौर्य", "(B) गुप्त", "(C) कुषाण", "(D) सातवाहन"], ans: 2 },
+        { q: "प्रश्न 19. कनिंघम ने राजपूतों की उत्पत्ति के संबंध में किस ताम्रपत्र का आधार लिया?", options: ["(A) भाम्बोर ताम्रपत्र", "(B) ब्रोंच गुर्जर ताम्रपत्र", "(C) बयाना ताम्रपत्र", "(D) दानपुर ताम्रपत्र"], ans: 1 },
+        { q: "प्रश्न 20. वी.ए. स्मिथ ने राजपूतों की उत्पत्ति किस विदेशी जाति से मानी?", options: ["(A) शक", "(B) सीथियन", "(C) हूण", "(D) यूची"], ans: 2 },
+        { q: "प्रश्न 21. वी.ए. स्मिथ की पुस्तक का नाम क्या है?", options: ["(A) एनल्स एंड एंटीक्विटीज ऑफ राजस्थान", "(B) अर्ली हिस्ट्री ऑफ इंडिया", "(C) पृथ्वीराज रासो", "(D) नवसहसांक चरित"], ans: 1 },
+        { q: "प्रश्न 22. वी.ए. स्मिथ ने राजपूतों को निम्नलिखित में से किन आदिम जनजातियों का वंशज भी माना?", options: ["(A) गोंड, खर/खोखर एवं भर", "(B) भील, मीणा एवं गरासिया", "(C) संथाल, मुंडा एवं उरांव", "(D) नाग, यक्ष एवं किरात"], ans: 0 },
+        { q: "प्रश्न 23. डॉ. भण्डारकर के अनुसार गुर्जरों का संबंध किस जाति से था?", options: ["(A) यूची", "(B) खज्जर", "(C) शक", "(D) सीथियन"], ans: 1 },
+        { q: "प्रश्न 24. डॉ. भण्डारकर के अनुसार खज्जर जाति किसके साथ भारत आई थी?", options: ["(A) यूनानियों के साथ", "(B) हूणों के साथ", "(C) कुषाणों के साथ", "(D) अरबों के साथ"], ans: 1 },
+        { q: "प्रश्न 25. डॉ. भण्डारकर के अनुसार खज्जर जाति हूणों की क्या थी?", options: ["(A) सैनिक जाति", "(B) व्यापारिक जाति", "(C) पुरोहित जाति", "(D) कृषक जाति"], ans: 0 },
+        { q: "प्रश्न 26. डॉ. भण्डारकर के विदेशी उत्पत्ति संबंधी मत का समर्थन किस इतिहासकार ने किया?", options: ["(A) डॉ. ईश्वरी प्रसाद", "(B) जी. एच. ओझा", "(C) सी.वी. वैद्य", "(D) डॉ. दशरथ शर्मा"], ans: 0 },
+        { q: "प्रश्न 27. कर्नल जेम्स टॉड की पुस्तक एनल्स एंड एंटीक्विटीज ऑफ राजस्थान का सम्पादन किसने किया था?", options: ["(A) कनिंघम", "(B) विलियम क्रुक", "(C) वी.ए. स्मिथ", "(D) गोपीनाथ शर्मा"], ans: 1 },
+
+        // भाग - 4
+        { section: "भाग - 4: अग्निकुण्ड उत्पत्ति का सिद्धांत", q: "प्रश्न 28. राजपूतों की अग्निकुण्ड उत्पत्ति के सिद्धांत का प्रमुख प्रतिपादक कौन था?", options: ["(A) जयानक", "(B) चन्दरबरदाई", "(C) जेम्स टॉड", "(D) डी. आर. भण्डारकर"], ans: 1 },
+        { q: "प्रश्न 29. चन्दरबरदाई ने अग्निकुण्ड उत्पत्ति के सिद्धांत का उल्लेख किस पुस्तक में किया?", options: ["(A) पृथ्वीराज रासो", "(B) पृथ्वीराज विजय", "(C) नवसहसांक चरित", "(D) अर्ली हिस्ट्री ऑफ इंडिया"], ans: 0 },
+        { q: "प्रश्न 30. अग्निकुण्ड सिद्धांत के अनुसार चार राजपूत वंशों की उत्पत्ति किस ऋषि के यज्ञ से हुई?", options: ["(A) ऋषि विश्वामित्र", "(B) ऋषि वशिष्ठ", "(C) ऋषि भारद्वाज", "(D) ऋषि गौतम"], ans: 1 },
+        { q: "प्रश्न 31. अग्निकुण्ड सिद्धांत के अनुसार यज्ञ का आयोजन कहाँ हुआ था?", options: ["(A) चित्तौड़ दुर्ग", "(B) रणथम्भौर दुर्ग", "(C) आबू पर्वत", "(D) तारागढ़ दुर्ग"], ans: 2 },
+        { q: "प्रश्न 32. निम्नलिखित में से कौन-सा वंश अग्निकुण्ड से उत्पन्न चार राजवंशों में शामिल नहीं है?", options: ["(A) प्रतिहार", "(B) परमार", "(C) चौहान", "(D) गुहिल"], ans: 3 },
+        { q: "प्रश्न 33. अग्निकुण्ड सिद्धांत में शामिल चार राजवंशों का सही समूह कौन-सा है?", options: ["(A) प्रतिहार, परमार, चालुक्य, चौहान", "(B) गुहिल, राठौड़, कछवाहा, चौहान", "(C) प्रतिहार, गुहिल, परमार, सोलंकी", "(D) चौहान, कछवाहा, राठौड़, परमार"], ans: 0 },
+        { q: "प्रश्न 34. अग्निकुण्ड उत्पत्ति सिद्धांत का उल्लेख चन्दरबरदाई से पहले किस पुस्तक में मिलता है?", options: ["(A) पृथ्वीराज विजय", "(B) नवसहसांक चरित", "(C) राजतरंगिणी", "(D) हर्षचरित"], ans: 1 },
+        { q: "प्रश्न 35. पूर्णपाल के किस अभिलेख में अग्निवंशीय सिद्धांत का उल्लेख मिलता है?", options: ["(A) बिजौलिया अभिलेख", "(B) बसंतगढ़ अभिलेख", "(C) आटपुर अभिलेख", "(D) नान्दसा अभिलेख"], ans: 1 },
+        { q: "प्रश्न 36. पूर्णपाल का बसंतगढ़ अभिलेख किस वर्ष का माना गया है?", options: ["(A) 625 ईस्वी", "(B) 977 ईस्वी", "(C) 1049 ईस्वी", "(D) 1151 ईस्वी"], ans: 2 },
+        { q: "प्रश्न 37. चन्दरबरदाई के अग्निकुण्ड सिद्धांत का समर्थन करने वाले लेखकों का सही समूह कौन-सा है?", options: ["(A) मुहणोत नैणसी, सूर्यमल मिश्रण एवं जोधराज", "(B) ओझा, वैद्य एवं कनिंघम", "(C) स्मिथ, टॉड एवं क्रुक", "(D) गोपीनाथ शर्मा, दशरथ शर्मा एवं जयानक"], ans: 0 },
+        { q: "प्रश्न 38. दिए गए पाठ के अनुसार स्वयं को अग्निवंशीय मानने वाला राजवंश कौन-सा है?", options: ["(A) प्रतिहार", "(B) चौहान", "(C) परमार", "(D) चालुक्य"], ans: 2 },
+
+        // भाग - 5
+        { section: "भाग - 5: सूर्यवंशी एवं चन्द्रवंशी सिद्धांत", q: "प्रश्न 39. सूर्यवंशी एवं चन्द्रवंशी उत्पत्ति सिद्धांत के प्रमुख प्रतिपादक कौन थे?", options: ["(A) डॉ. दशरथ शर्मा", "(B) डॉ. भण्डारकर", "(C) जेम्स टॉड", "(D) वी.ए. स्मिथ"], ans: 0 },
+        { q: "प्रश्न 40. डॉ. दशरथ शर्मा के सूर्यवंशी एवं चन्द्रवंशी सिद्धांत का समर्थन किसने किया?", options: ["(A) ओझा एवं सी.वी. वैद्य", "(B) टॉड एवं क्रुक", "(C) भण्डारकर एवं कनिंघम", "(D) चन्दरबरदाई एवं जोधराज"], ans: 0 },
+        { q: "प्रश्न 41. जिस राजवंश ने अपना संबंध रामायण से माना, उसे किस वंश का माना गया?", options: ["(A) चन्द्रवंशी", "(B) सूर्यवंशी", "(C) अग्निवंशी", "(D) विदेशी वंश"], ans: 1 },
+        { q: "प्रश्न 42. जिस राजवंश ने अपना संबंध महाभारत से माना, उसे किस वंश का माना गया?", options: ["(A) सूर्यवंशी", "(B) अग्निवंशी", "(C) चन्द्रवंशी", "(D) ब्राह्मणवंशी"], ans: 2 },
+        { q: "प्रश्न 43. डॉ. दशरथ शर्मा ने चौहानों को मुख्यतः किस वंश का माना?", options: ["(A) चन्द्रवंशी", "(B) सूर्यवंशी", "(C) अग्निवंशी", "(D) विदेशी वंश"], ans: 1 },
+        { q: "प्रश्न 44. चौहानों को सूर्यवंशी मानने के लिए डॉ. दशरथ शर्मा ने किन स्रोतों का आधार लिया?", options: ["(A) बिजौलिया अभिलेख एवं आटपुर अभिलेख", "(B) हर्ष अभिलेख एवं पृथ्वीराज विजय", "(C) मण्डौर प्रशस्ति एवं बसंतगढ़ अभिलेख", "(D) पटियाला अभिलेख एवं राजतरंगिणी"], ans: 1 },
+
+        // भाग - 6
+        { section: "भाग - 6: सामाजिक-आर्थिक एवं मिश्रित उत्पत्ति सिद्धांत", q: "प्रश्न 45. राजपूतों की उत्पत्ति के सामाजिक एवं आर्थिक क्रिया की उपज सिद्धांत के प्रतिपादक कौन थे?", options: ["(A) बी.डी. चट्टोपाध्याय", "(B) डी.पी. चट्टोपाध्याय", "(C) वी.ए. स्मिथ", "(D) डॉ. ईश्वरी प्रसाद"], ans: 0 },
+        { q: "प्रश्न 46. बी.डी. चट्टोपाध्याय के अनुसार हर्षोत्तर काल में राजस्थान एवं मध्यभारत में किस प्रक्रिया ने कबीलों की स्थिति में बदलाव किया?", options: ["(A) नगरीकरण", "(B) औपनिवेशन", "(C) औद्योगीकरण", "(D) सामुद्रिक व्यापार"], ans: 1 },
+        { q: "प्रश्न 47. बी.डी. चट्टोपाध्याय के अनुसार शक्तिशाली कबीलों ने आगे चलकर कौन-सा सामाजिक स्तर प्राप्त किया?", options: ["(A) ब्राह्मण स्तर", "(B) वैश्य स्तर", "(C) राजपूत स्तर", "(D) शूद्र स्तर"], ans: 2 },
+        { q: "प्रश्न 48. राजपूतों की उत्पत्ति के मिश्रित उत्पत्ति सिद्धांत के प्रतिपादक कौन थे?", options: ["(A) बी.डी. चट्टोपाध्याय", "(B) डी.पी. चट्टोपाध्याय", "(C) जी. एच. ओझा", "(D) सी.वी. वैद्य"], ans: 1 },
+        { q: "प्रश्न 49. डी.पी. चट्टोपाध्याय के मिश्रित उत्पत्ति सिद्धांत का समर्थन किसने किया?", options: ["(A) विशुद्धानंद पाठक", "(B) डॉ. दशरथ शर्मा", "(C) गोपीनाथ शर्मा", "(D) मुहणोत नैणसी"], ans: 0 },
+        { q: "प्रश्न 50. डी.पी. चट्टोपाध्याय राजस्थान के किस संवैधानिक पद पर भी रहे थे?", options: ["(A) मुख्यमंत्री", "(B) मुख्य न्यायाधीश", "(C) राज्यपाल", "(D) विधानसभा अध्यक्ष"], ans: 2 }
+    ];
+
+    let attemptedCount = 0;
+    let correctCount = 0;
+    let wrongCount = 0;
+
+    const quizContainer = document.getElementById('quiz-container');
+
+    function renderQuiz() {
+        quizContainer.innerHTML = '';
+        attemptedCount = 0;
+        correctCount = 0;
+        wrongCount = 0;
+        updateScoreboard();
+
+        quizData.forEach((item, qIndex) => {
+            if (item.section) {
+                const secDiv = document.createElement('div');
+                secDiv.className = 'section-header';
+                secDiv.textContent = item.section;
+                quizContainer.appendChild(secDiv);
+            }
+
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `card-${qIndex}`;
+
+            const qText = document.createElement('div');
+            qText.className = 'question-text';
+            qText.textContent = item.q;
+            card.appendChild(qText);
+
+            const optionsGrid = document.createElement('div');
+            optionsGrid.className = 'options-grid';
+
+            item.options.forEach((optText, oIndex) => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.textContent = optText;
+                btn.onclick = () => checkAnswer(qIndex, oIndex, btn);
+                optionsGrid.appendChild(btn);
+            });
+
+            card.appendChild(optionsGrid);
+
+            const feedbackDiv = document.createElement('div');
+            feedbackDiv.className = 'feedback';
+            feedbackDiv.id = `feedback-${qIndex}`;
+            card.appendChild(feedbackDiv);
+
+            quizContainer.appendChild(card);
+        });
+    }
+
+    function checkAnswer(qIndex, selectedOptionIndex, selectedBtn) {
+        const card = document.getElementById(`card-${qIndex}`);
+        const buttons = card.querySelectorAll('.option-btn');
+        const feedback = document.getElementById(`feedback-${qIndex}`);
+        const correctOptionIndex = quizData[qIndex].ans;
+
+        // Disable all buttons in this question
+        buttons.forEach(btn => btn.disabled = true);
+
+        attemptedCount++;
+
+        if (selectedOptionIndex === correctOptionIndex) {
+            selectedBtn.classList.add('correct');
+            feedback.textContent = `✓ सही उत्तर! (${quizData[qIndex].options[correctOptionIndex]})`;
+            feedback.className = 'feedback show correct-msg';
+            correctCount++;
+        } else {
+            selectedBtn.classList.add('wrong');
+            buttons[correctOptionIndex].classList.add('correct');
+            feedback.textContent = `✗ गलत उत्तर! सही उत्तर है: ${quizData[qIndex].options[correctOptionIndex]}`;
+            feedback.className = 'feedback show wrong-msg';
+            wrongCount++;
+        }
+
+        updateScoreboard();
+    }
+
+    function updateScoreboard() {
+        document.getElementById('attempted-q').textContent = attemptedCount;
+        document.getElementById('correct-q').textContent = correctCount;
+        document.getElementById('wrong-q').textContent = wrongCount;
+    }
+
+    function resetQuiz() {
+        renderQuiz();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Initialize quiz on load
+    renderQuiz();
+</script>
+
+</body>
+</html>
