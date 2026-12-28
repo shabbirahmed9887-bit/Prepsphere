@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>मेवाड़ का गुहिल/ सिसोदिया वंश - क्विज़ (75 प्रश्न)</title>
+    <style>
+        :root {
+            --primary: #800000; /* मेवाड़ मैरून */
+            --secondary: #d4af37; /* शाही सुनहरा */
+            --bg: #fdfbf7;
+            --card-bg: #ffffff;
+            --text: #2c3e50;
+            --correct: #2e7d32;
+            --correct-bg: #e8f5e9;
+            --wrong: #c62828;
+            --wrong-bg: #ffebee;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            padding: 0;
+            line-height: 1.6;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), #4a0000);
+            color: white;
+            padding: 20px 15px;
+            text-align: center;
+            border-bottom: 4px solid var(--secondary);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        header h1 {
+            margin: 0;
+            font-size: 1.6rem;
+        }
+
+        .scoreboard {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 10px;
+            font-size: 0.95rem;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 8px 15px;
+            border-radius: 20px;
+            display: inline-flex;
+        }
+
+        .container {
+            max-width: 850px;
+            margin: 25px auto;
+            padding: 0 15px;
+        }
+
+        .controls {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 18px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover {
+            background-color: #5c0000;
+        }
+
+        button.secondary-btn {
+            background-color: #555;
+        }
+
+        button.secondary-btn:hover {
+            background-color: #333;
+        }
+
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 3px 8px rgba(0,0,0,0.08);
+            border-left: 5px solid var(--primary);
+        }
+
+        .question-title {
+            font-size: 1.15rem;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #1a1a1a;
+        }
+
+        .options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        @media (max-width: 600px) {
+            .options {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .option {
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 1rem;
+            display: flex;
+            align-items: center;
+        }
+
+        .option:hover:not(.disabled) {
+            border-color: var(--primary);
+            background-color: #fff8f8;
+        }
+
+        .option.correct {
+            border-color: var(--correct);
+            background-color: var(--correct-bg);
+            color: var(--correct);
+            font-weight: bold;
+        }
+
+        .option.wrong {
+            border-color: var(--wrong);
+            background-color: var(--wrong-bg);
+            color: var(--wrong);
+            font-weight: bold;
+        }
+
+        .option.disabled {
+            cursor: default;
+        }
+
+        .result-modal {
+            display: none;
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+            border: 2px solid var(--secondary);
+        }
+
+        .result-modal h2 {
+            color: var(--primary);
+            margin-top: 0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .stat-box {
+            padding: 15px;
+            border-radius: 8px;
+            background: #f8f9fa;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1>मेवाड़ का गुहिल / सिसोदिया वंश (MCQ क्विज़)</h1>
+    <div class="scoreboard">
+        <span>कुल प्रश्न: <strong id="total-q">75</strong></span>
+        <span>हल किए: <strong id="attempted-q">0</strong></span>
+        <span>सही: <strong id="correct-q" style="color: #81c784;">0</strong></span>
+        <span>गलत: <strong id="wrong-q" style="color: #e57373;">0</strong></span>
+    </div>
+</header>
+
+<div class="container">
+    <div class="controls">
+        <button onclick="showFinalResult()">परिणाम देखें (Submit)</button>
+        <button class="secondary-btn" onclick="resetQuiz()">क्विज़ रीसेट करें (Reset)</button>
+    </div>
+
+    <div id="result-box" class="result-modal">
+        <h2>आपका अंतिम परिणाम</h2>
+        <div class="stats-grid">
+            <div class="stat-box" style="color: var(--correct);">सही उत्तर: <span id="res-correct">0</span></div>
+            <div class="stat-box" style="color: var(--wrong);">गलत उत्तर: <span id="res-wrong">0</span></div>
+            <div class="stat-box" style="color: var(--primary);">प्रतिशत: <span id="res-percent">0%</span></div>
+        </div>
+        <button onclick="resetQuiz()">पुनः प्रयास करें</button>
+    </div>
+
+    <div id="quiz-container"></div>
+</div>
+
+<script>
+const quizData = [
+    { q: "1. गुहिल वंश के संस्थापक कौन थे?", options: { A: "बप्पा रावल", B: "गुहिल", C: "अल्लट", D: "शक्तिकुमार" }, ans: "B" },
+    { q: "2. बप्पा रावल का वास्तविक नाम क्या था?", options: { A: "कालभोज", B: "गुहादित्य", C: "मानमोरी", D: "रणसिंह" }, ans: "A" },
+    { q: "3. मेवाड़ के प्राचीन नाम कौन-से थे?", options: { A: "शिवि एवं प्राग्वाट", B: "मत्स्य एवं कुरु", C: "जांगल एवं मरु", D: "शूरसेन एवं पांचाल" }, ans: "A" },
+    { q: "4. गुहिलों को ईरान के शासक नौशेरखाँ आदिल का वंशज किसने माना था?", options: { A: "कर्नल जेम्स टॉड", B: "अबुल फजल", C: "डी. आर. भण्डारकर", D: "नेणसी" }, ans: "B" },
+    { q: "5. बप्पा रावल के गुरु कौन थे?", options: { A: "हारित ऋषि", B: "हरिभद्र सूरी", C: "हेमचंद्र", D: "गोरखनाथ" }, ans: "A" },
+    { q: "6. मेवाड़ की दूसरी राजधानी किस शासक ने बनाई थी?", options: { A: "बप्पा रावल", B: "अल्लट", C: "जैत्रसिंह", D: "राणा लाखा" }, ans: "B" },
+    { q: "7. गुहिलों की रावल शाखा का अंतिम शासक कौन था?", options: { A: "समरसिंह", B: "रतनसिंह", C: "हम्मीर", D: "क्षेत्रसिंह" }, ans: "B" },
+    { q: "8. पद्मावत की रचना किसने की थी?", options: { A: "अमीर खुसरो", B: "मलिक मोहम्मद जायसी", C: "अबुल फजल", D: "चंदबरदाई" }, ans: "B" },
+    { q: "9. मेवाड़ में सोने के सिक्के जारी करने वाला पहला गुहिल शासक किसे माना जाता है?", options: { A: "अल्लट", B: "बप्पा रावल", C: "जैत्रसिंह", D: "तेजसिंह" }, ans: "A" },
+    { q: "10. सिसोद ठिकाने की स्थापना किसने की थी?", options: { A: "क्षेमसिंह", B: "राहद", C: "रणसिंह", D: "कर्णसिंह" }, ans: "B" },
+    { q: "11. राणा हम्मीर ने चित्तौड़ पर पुनः अधिकार किस वर्ष किया था?", options: { A: "1303 ई.", B: "1326 ई.", C: "1364 ई.", D: "1382 ई." }, ans: "B" },
+    { q: "12. मेवाड़ के महाराणाओं को हिन्दुआ सूरज कहे जाने का प्रमुख कारण क्या था?", options: { A: "साहित्य संरक्षण", B: "स्वतंत्रता बनाए रखना", C: "व्यापारिक विकास", D: "मंदिर निर्माण" }, ans: "B" },
+    { q: "13. जावर की खानों से कौन-से खनिज प्राप्त होते थे?", options: { A: "सोना एवं तांबा", B: "चाँदी एवं सीसा", C: "लोहा एवं कोयला", D: "अभ्रक एवं कोयला" }, ans: "B" },
+    { q: "14. मेवाड़ चित्रकला शैली का प्रथम उपलब्ध चित्रित ग्रंथ कौन-सा था?", options: { A: "कल्पसूत्र", B: "श्रावक प्रतिक्रमण सूत्रचूर्णी", C: "पद्मावत", D: "रसिकप्रिया" }, ans: "B" },
+    { q: "15. चूण्डा को राजस्थान का भीष्म पितामह क्यों कहा जाता है?", options: { A: "युद्ध में विजय के कारण", B: "उत्तराधिकार त्याग एवं ब्रह्मचर्य प्रतिज्ञा के कारण", C: "मंदिर निर्माण के कारण", D: "प्रशासनिक सुधारों के कारण" }, ans: "B" },
+    { q: "16. अलाउद्दीन खिलजी ने चित्तौड़ का नाम बदलकर क्या रखा था?", options: { A: "फतेहाबाद", B: "खिज्राबाद", C: "सुल्तानगढ़", D: "अलाउद्दीनपुर" }, ans: "B" },
+    { q: "17. भूताला का युद्ध किस दिल्ली सुल्तान के आक्रमण से संबंधित था?", options: { A: "इल्तुतमिश", B: "बलबन", C: "अलाउद्दीन खिलजी", D: "मुहम्मद बिन तुगलक" }, ans: "A" },
+    { q: "18. आहड़ में वराह मंदिर का निर्माण किसने करवाया था?", options: { A: "बप्पा रावल", B: "अल्लट", C: "शक्तिकुमार", D: "मोकल" }, ans: "B" },
+    { q: "19. राणा हम्मीर के पिता कौन थे?", options: { A: "लक्ष्मणसिंह", B: "अरिसिंह", C: "रतनसिंह", D: "लाखा" }, ans: "B" },
+    { q: "20. महाराणा मोकल की हत्या कहाँ हुई थी?", options: { A: "चित्तौड़", B: "जीलवाड़ा", C: "नागदा", D: "आहड़" }, ans: "B" },
+    { q: "21. गुहिलों को वल्लभी के शासकों से संबंधित किसने माना था?", options: { A: "डी. आर. भण्डारकर", B: "कर्नल जेम्स टॉड", C: "अबुल फजल", D: "श्यामलदास" }, ans: "B" },
+    { q: "22. बप्पा रावल की राजधानी कौन-सी थी?", options: { A: "चित्तौड़", B: "नागदा", C: "आहड़", D: "उदयपुर" }, ans: "B" },
+    { q: "23. महाराणा मोकल के अल्पायु होने पर संरक्षक के रूप में किसने कार्य किया था?", options: { A: "रणमल", B: "चूण्डा", C: "जैत्रसिंह", D: "हम्मीर" }, ans: "B" },
+    { q: "24. अलाउद्दीन खिलजी ने चित्तौड़ का गवर्नर किसे नियुक्त किया था?", options: { A: "मुबारक खाँ", B: "खिज्र खाँ", C: "नासिर खाँ", D: "शिहाबुद्दीन" }, ans: "B" },
+    { q: "25. मेवाड़ में पहली बार नौकरशाही प्रारंभ करने का श्रेय किसे दिया जाता है?", options: { A: "अल्लट", B: "बप्पा रावल", C: "राणा लाखा", D: "समरसिंह" }, ans: "A" },
+    { q: "26. राणा हम्मीर और मुहम्मद बिन तुगलक के बीच कौन-सा युद्ध हुआ था?", options: { A: "खानवा का युद्ध", B: "सिंगोली का युद्ध", C: "भूताला का युद्ध", D: "हल्दीघाटी का युद्ध" }, ans: "B" },
+    { q: "27. मेवाड़ क्षेत्र का नाम मेदपाट पड़ने का संबंध किस जाति से माना जाता है?", options: { A: "मौर्य", B: "मंद, मेव या मेर", C: "हूण", D: "शक" }, ans: "B" },
+    { q: "28. राणा लाखा के समय जावर की खानों से कौन-सी धातुएँ निकलने लगी थीं?", options: { A: "सोना एवं तांबा", B: "चाँदी एवं सीसा", C: "लोहा एवं कोयला", D: "अभ्रक एवं लोहा" }, ans: "B" },
+    { q: "29. बप्पा रावल के सिक्कों पर कौन-से चिह्न अंकित थे?", options: { A: "नंदी, कामधेनु एवं त्रिशूल", B: "गरुड़, चक्र एवं शंख", C: "हाथी एवं घोड़ा", D: "सूर्य एवं चंद्रमा" }, ans: "A" },
+    { q: "30. महाराणा तेजसिंह की महारानी कौन थीं?", options: { A: "हंसाबाई", B: "जयवल्ल देवी", C: "पद्मिनी", D: "हरिया देवी" }, ans: "B" },
+    { q: "31. रावल रतनसिंह की ऐतिहासिकता का महत्वपूर्ण प्रमाण कौन-सा है?", options: { A: "रणकपुर प्रशस्ति", B: "1302 ई. का दरीबा शिलालेख", C: "आबू शिलालेख", D: "कुंभलगढ़ प्रशस्ति" }, ans: "B" },
+    { q: "32. गुहिलों को ब्राह्मण वंश का मानने वाले इतिहासकार कौन थे?", options: { A: "डी. आर. भण्डारकर", B: "जेम्स टॉड", C: "अबुल फजल", D: "अमीर खुसरो" }, ans: "A" },
+    { q: "33. महाराणा मोकल ने किस मंदिर का पुनर्निर्माण करवाया था?", options: { A: "जगदीश मंदिर", B: "त्रिभुवन नारायण मंदिर", C: "एकलिंगजी मंदिर", D: "वराह मंदिर" }, ans: "B" },
+    { q: "34. राणा क्षेत्रसिंह ने मालवा के किस शासक को पराजित किया था?", options: { A: "मुंज", B: "दिलावर खाँ गौरी", C: "महमूद खिलजी", D: "बाज बहादुर" }, ans: "B" },
+    { q: "35. बप्पा रावल की तुलना फ्रांस के सेनापति चार्ल्स मार्टेल से किसने की थी?", options: { A: "श्यामलदास", B: "सी. वी. वैद्य", C: "कर्नल टॉड", D: "ओझा" }, ans: "B" },
+    { q: "36. चूण्डा ने किसकी संतान को उत्तराधिकारी बनाने की शर्त स्वीकार की थी?", options: { A: "जयवल्ल देवी", B: "हंसाबाई", C: "पद्मिनी", D: "हरिया देवी" }, ans: "B" },
+    { q: "37. 1303 ई. में चित्तौड़ पर किसने आक्रमण किया था?", options: { A: "इल्तुतमिश", B: "अलाउद्दीन खिलजी", C: "बलबन", D: "फिरोजशाह तुगलक" }, ans: "B" },
+    { q: "38. गुहिल वंश के संस्थापक गुहिल के पिता कौन थे?", options: { A: "कालभोज", B: "शिलादित्य", C: "मानमोरी", D: "लक्ष्मणसिंह" }, ans: "B" },
+    { q: "39. मेवाड़ की रावल शाखा का जन्म किसके द्वारा हुआ था?", options: { A: "राहद", B: "क्षेमसिंह", C: "कुमारसिंह", D: "सामन्तसिंह" }, ans: "B" },
+    { q: "40. पिछोला झील का निर्माण किसके द्वारा करवाया गया था?", options: { A: "राणा लाखा", B: "एक बंजारे", C: "राणा मोकल", D: "राणा हम्मीर" }, ans: "B" },
+    { q: "41. कीर्तिस्तम्भ प्रशस्ति में राणा हम्मीर को किस उपाधि से संबोधित किया गया है?", options: { A: "हिन्दुआ सूरज", B: "विषमघाटी पंचानन", C: "उमापति", D: "मेवाड़ उद्धारक" }, ans: "B" },
+    { q: "42. पद्मावत की रचना किस वर्ष हुई थी?", options: { A: "1303 ई.", B: "1401 ई.", C: "1540 ई.", D: "1605 ई." }, ans: "C" },
+    { q: "43. बप्पा रावल ने चित्तौड़ पर अधिकार किस वर्ष किया था?", options: { A: "566 ई.", B: "734 ई.", C: "977 ई.", D: "1158 ई." }, ans: "B" },
+    { q: "44. महाराणा मोकल की हत्या किनके द्वारा की गई थी?", options: { A: "गोरा और बादल", B: "चाचा और मेरा", C: "रणमल और चूण्डा", D: "महपा और फिरोज खाँ" }, ans: "B" },
+    { q: "45. जैत्रसिंह ने परमारों से चित्तौड़ छीनकर किसे अपनी राजधानी बनाया था?", options: { A: "आहड़", B: "नागदा", C: "उदयपुर", D: "सिसोदा" }, ans: "A" },
+    { q: "46. गुहिलों का मूल निवास स्थान आनन्दपुर (बड़नगर) किसने बताया था?", options: { A: "अबुल फजल", B: "डॉ. गोपीनाथ शर्मा", C: "कर्नल टॉड", D: "नेणसी" }, ans: "B" },
+    { q: "47. अल्लट ने किस राजकुमारी से विवाह किया था?", options: { A: "हंसाबाई", B: "हरिया देवी", C: "जयवल्ल देवी", D: "पद्मिनी" }, ans: "B" },
+    { q: "48. चित्तौड़ का नाम खिज्राबाद किसने रखा था?", options: { A: "इल्तुतमिश", B: "अलाउद्दीन खिलजी", C: "बलबन", D: "मुहम्मद बिन तुगलक" }, ans: "B" },
+    { q: "49. भूताला के युद्ध में किसकी सेना पराजित हुई थी?", options: { A: "इल्तुतमिश", B: "बलबन", C: "अलाउद्दीन खिलजी", D: "फिरोजशाह" }, ans: "A" },
+    { q: "50. महाराणा मोकल ने 1428 ई. में किस शासक को पराजित किया था?", options: { A: "कीर्तिपाल", B: "फिरोज खाँ", C: "दिलावर खाँ", D: "मुंज" }, ans: "B" },
+    { q: "51. बप्पा रावल को किसी राजा का नाम न मानकर एक खिताब किसने माना था?", options: { A: "कविराज श्यामलदास", B: "कर्नल टॉड", C: "ओझा", D: "नेणसी" }, ans: "A" },
+    { q: "52. मेवाड़-मालवा संघर्ष का सूत्रपात किस शासक के समय हुआ था?", options: { A: "हम्मीर", B: "क्षेत्रसिंह", C: "लाखा", D: "मोकल" }, ans: "B" },
+    { q: "53. तेजसिंह की उपाधि क्या थी?", options: { A: "उमापति वरलब्ध प्रौढ़ प्रताप", B: "विषमघाटी पंचानन", C: "हिन्दुआ सूरज", D: "मेवाड़ उद्धारक" }, ans: "A" },
+    { q: "54. राणा लाखा के दरबार में कौन-से विद्वान थे?", options: { A: "झोटिंग भट्ट एवं धनेश्वर भट्ट", B: "योगेश्वर एवं भट्ट विष्णु", C: "अमीर खुसरो एवं जायसी", D: "हारित ऋषि एवं हरिभद्र" }, ans: "A" },
+    { q: "55. राणा हम्मीर ने प्रारंभ में अपना केंद्र कहाँ स्थापित किया था?", options: { A: "नागदा", B: "केलवाड़ा", C: "आहड़", D: "उदयपुर" }, ans: "B" },
+    { q: "56. राणा हम्मीर ने किस दुर्ग पर पुनः अधिकार किया था?", options: { A: "रणथंभौर", B: "चित्तौड़", C: "कुंभलगढ़", D: "तारागढ़" }, ans: "B" },
+    { q: "57. समरसिंह के समय जीव हिंसा पर रोक किस जैन आचार्य के प्रभाव से लगाई गई थी?", options: { A: "अमितसिंह सूरि", B: "हेमचंद्र सूरि", C: "हरिभद्र सूरि", D: "जिनसेन सूरि" }, ans: "A" },
+    { q: "58. महाराणा मोकल के दरबारी विद्वान कौन थे?", options: { A: "झोटिंग भट्ट एवं धनेश्वर भट्ट", B: "योगेश्वर एवं भट्ट विष्णु", C: "हारित ऋषि एवं हरिभद्र", D: "अमीर खुसरो एवं जायसी" }, ans: "B" },
+    { q: "59. रावल रतनसिंह के सेनापति गोरा और बादल किस घटना से संबंधित हैं?", options: { A: "खानवा युद्ध", B: "चित्तौड़ की रक्षा", C: "सिंगोली युद्ध", D: "भूताला युद्ध" }, ans: "B" },
+    { q: "60. नेणसी ने गुहिल वंश की उत्पत्ति के संबंध में कौन-सा मत प्रस्तुत किया था?", options: { A: "ब्राह्मण उत्पत्ति", B: "विदेशी उत्पत्ति", C: "सूर्यवंशी उत्पत्ति", D: "चंद्रवंशी उत्पत्ति" }, ans: "A" },
+    { q: "61. राणा लाखा के पिता कौन थे?", options: { A: "हम्मीर", B: "क्षेत्रसिंह", C: "मोकल", D: "रतनसिंह" }, ans: "B" },
+    { q: "62. अल्लट ने मेवाड़ की दूसरी राजधानी कहाँ स्थापित की थी?", options: { A: "नागदा", B: "आहड़", C: "चित्तौड़", D: "उदयपुर" }, ans: "B" },
+    { q: "63. त्रिभुवन नारायण मंदिर का वर्तमान नाम क्या है?", options: { A: "समिधेश्वर मंदिर", B: "जगदीश मंदिर", C: "एकलिंगजी मंदिर", D: "द्वारिकानाथ मंदिर" }, ans: "A" },
+    { q: "64. चूण्डा ने आजीवन किस प्रतिज्ञा का पालन किया था?", options: { A: "राज्य विस्तार", B: "ब्रह्मचर्य", C: "सैन्य सेवा", D: "वनवास" }, ans: "B" },
+    { q: "65. महाराणा मोकल के पिता कौन थे?", options: { A: "राणा हम्मीर", B: "राणा लाखा", C: "राणा क्षेत्रसिंह", D: "राणा रतनसिंह" }, ans: "B" },
+    { q: "66. अलाउद्दीन खिलजी के चित्तौड़ आक्रमण का समकालीन लेखक कौन था?", options: { A: "अमीर खुसरो", B: "जायसी", C: "अबुल फजल", D: "फरिश्ता" }, ans: "A" },
+    { q: "67. बप्पा रावल के स्मारक का संबंध किस स्थान से है?", options: { A: "नागदा", B: "रणकपुर", C: "आहड़", D: "चित्तौड़" }, ans: "A" },
+    { q: "68. सामन्तसिंह को किसने पराजित किया था?", options: { A: "इल्तुतमिश", B: "कीर्तिपाल", C: "मुंज", D: "भोज" }, ans: "B" },
+    { q: "69. 1260 ई. में चित्रित मेवाड़ शैली का ग्रंथ कहाँ चित्रित हुआ था?", options: { A: "चित्तौड़", B: "आहड़", C: "नागदा", D: "कैलाशपुरी" }, ans: "B" },
+    { q: "70. रसिकप्रिया की टीका में राणा हम्मीर को किस उपाधि से संबोधित किया गया है?", options: { A: "वीरराजा", B: "हिन्दुआ सूरज", C: "विषमघाटी पंचानन", D: "उमापति" }, ans: "A" },
+    { q: "71. मालदेव सोनगरा ने अपनी पुत्री का विवाह किससे किया था?", options: { A: "राणा लाखा", B: "राणा हम्मीर", C: "राणा मोकल", D: "राणा कुंभा" }, ans: "B" },
+    { q: "72. मुंज के आक्रमण में कौन-सा स्थान नष्ट हुआ था?", options: { A: "चित्तौड़", B: "आहड़", C: "नागदा", D: "कैलाशपुरी" }, ans: "C" },
+    { q: "73. महाराणा मोकल ने किस मंदिर का निर्माण करवाया था?", options: { A: "द्वारिकानाथ मंदिर", B: "श्याम पार्श्वनाथ मंदिर", C: "वराह मंदिर", D: "अन्नपूर्णा मंदिर" }, ans: "A" },
+    { q: "74. राणा लाखा के शासनकाल में मेवाड़ की आर्थिक उन्नति का प्रमुख कारण क्या था?", options: { A: "समुद्री व्यापार", B: "खनिज संपदा", C: "कृषि कर", D: "विदेशी व्यापार" }, ans: "B" },
+    { q: "75. राणा हम्मीर को मेवाड़ का उद्धारक क्यों कहा जाता है?", options: { A: "चित्रकला के विकास के कारण", B: "मेवाड़ की स्वतंत्रता पुनः स्थापित करने के कारण", C: "व्यापार विस्तार के कारण", D: "मंदिर निर्माण के कारण" }, ans: "B" }
+];
+
+let attempted = 0;
+let correct = 0;
+let wrong = 0;
+
+function loadQuiz() {
+    const container = document.getElementById('quiz-container');
+    container.innerHTML = '';
+
+    quizData.forEach((item, index) => {
+        const card = document.createElement('div');
+        card.className = 'question-card';
+        card.id = `q-card-${index}`;
+
+        const title = document.createElement('div');
+        title.className = 'question-title';
+        title.innerText = item.q;
+        card.appendChild(title);
+
+        const optionsDiv = document.createElement('div');
+        optionsDiv.className = 'options';
+
+        for (let key in item.options) {
+            const opt = document.createElement('div');
+            opt.className = 'option';
+            opt.dataset.key = key;
+            opt.innerText = `(${key}) ${item.options[key]}`;
+            opt.onclick = () => checkAnswer(index, key, opt);
+            optionsDiv.appendChild(opt);
+        }
+
+        card.appendChild(optionsDiv);
+        container.appendChild(card);
+    });
+}
+
+function checkAnswer(qIndex, selectedKey, selectedElement) {
+    const card = document.getElementById(`q-card-${qIndex}`);
+    const options = card.querySelectorAll('.option');
+
+    // यदि पहले ही उत्तर दिया जा चुका है तो दोबारा क्लिक न होने दें
+    if (options[0].classList.contains('disabled')) return;
+
+    const correctKey = quizData[qIndex].ans;
+    attempted++;
+
+    if (selectedKey === correctKey) {
+        selectedElement.classList.add('correct');
+        correct++;
+    } else {
+        selectedElement.classList.add('wrong');
+        wrong++;
+        // सही उत्तर को हरा रंग दें
+        options.forEach(opt => {
+            if (opt.dataset.key === correctKey) {
+                opt.classList.add('correct');
+            }
+        });
+    }
+
+    // सभी विकल्पों को लॉक करें
+    options.forEach(opt => opt.classList.add('disabled'));
+
+    updateScoreboard();
+}
+
+function updateScoreboard() {
+    document.getElementById('attempted-q').innerText = attempted;
+    document.getElementById('correct-q').innerText = correct;
+    document.getElementById('wrong-q').innerText = wrong;
+}
+
+function showFinalResult() {
+    const resultBox = document.getElementById('result-box');
+    document.getElementById('res-correct').innerText = correct;
+    document.getElementById('res-wrong').innerText = wrong;
+    const percentage = ((correct / quizData.length) * 100).toFixed(1);
+    document.getElementById('res-percent').innerText = `${percentage}%`;
+    
+    resultBox.style.display = 'block';
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function resetQuiz() {
+    attempted = 0;
+    correct = 0;
+    wrong = 0;
+    updateScoreboard();
+    document.getElementById('result-box').style.display = 'none';
+    loadQuiz();
+}
+
+// पेज लोड होने पर क्विज़ शुरू करें
+loadQuiz();
+</script>
+
+</body>
+</html>
