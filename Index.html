@@ -67,6 +67,9 @@ h3{font-size:16px;margin:14px 0 8px}
 #login div{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:420px}
 #toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;z-index:20;width:max-content;max-width:92%}
 footer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:26px 14px}
+#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#doc img,#doc canvas{pointer-events:none}
+@media print{body{display:none}}
 </style>
 </head>
 <body>
@@ -349,7 +352,10 @@ function openViewer(item) {
   const isPdf = !external && /\.pdf$/i.test(path), isImage = !external && /\.(jpe?g|png|webp)$/i.test(path);
   me.last = item.key; saveMe();
   const run = ++docRun, box = $("doc");
-  $("vtitle").textContent = item.title; $("vopen").href = url;
+  $("vtitle").textContent = item.title;
+  // New tab button only for outside links, so uploaded files are not offered for saving
+  $("vopen").style.display = external ? "" : "none";
+  if (external) $("vopen").href = url; else $("vopen").removeAttribute("href");
   box.innerHTML = ""; box.style.display = isPdf || isImage ? "block" : "none";
   $("frame").style.display = isPdf || isImage ? "none" : "block";
   zoom = 1; applyZoom(); lastTick = Date.now();
@@ -379,7 +385,7 @@ async function showPdf(url, box, run) {
       canvas.width = view.width; canvas.height = view.height; box.append(canvas);
       await page.render({ canvasContext: canvas.getContext("2d"), viewport: view }).promise;
     }
-  } catch (e) { if (run === docRun) box.innerHTML = "<p>Could not open here. Tap ↗. If you just uploaded it, wait 2 minutes.</p>"; }
+  } catch (e) { if (run === docRun) box.innerHTML = "<p>Could not open. Check internet. If you just uploaded it, wait 2 minutes.</p>"; }
 }
 function closeViewer() {
   if ($("viewer").style.display !== "flex") return;
@@ -496,6 +502,23 @@ $("app").addEventListener("change", e => {
   }
 });
 
+// Stop long-press menu and save shortcut inside the viewer
+const block = e => e.preventDefault();
+function protect(doc) {
+  doc.addEventListener("contextmenu", block);
+  doc.addEventListener("dragstart", block);
+  doc.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && /^[sp]$/i.test(e.key)) e.preventDefault(); });
+}
+protect(document.getElementById("viewer"));
+$("frame").addEventListener("load", () => {
+  try {
+    const d = $("frame").contentDocument;
+    protect(d);
+    const style = d.createElement("style");
+    style.textContent = "*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea{user-select:text!important;-webkit-user-select:text!important}@media print{body{display:none!important}}";
+    d.head.append(style);
+  } catch (e) {} // outside sites and admin mode cannot be changed
+});
 $("back").onclick = () => history.back();
 addEventListener("popstate", closeViewer);
 $("zoomIn").onclick = () => { zoom = Math.min(3, zoom + .25); applyZoom(); };
