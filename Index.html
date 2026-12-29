@@ -145,7 +145,10 @@ function toast(msg) {
 /* ---------- folders and items ---------- */
 const allFolders = () => [...BUILT, ...data.folders.map((f, i) => ({ icon: "📁", color: COLORS[i % COLORS.length], parent: "", ...f }))];
 const folderOf = id => allFolders().find(f => f.id === id);
-const shown = f => !!token || !data.hidden.includes(f.id);
+// chain = a folder with all the folders above it
+const chain = f => f.parent && folderOf(f.parent) ? [...chain(folderOf(f.parent)), f] : [f];
+const pathName = f => chain(f).map(x => x.name).join(" › ");
+const shown = f => !!token || chain(f).every(x => !data.hidden.includes(x.id));
 const isGroup = id => GROUPS.includes(id);
 const childrenOf = id => allFolders().filter(f => f.parent === id && shown(f));
 const pathInfo = p => ({ name: p.split("/").pop(), kind: p.startsWith("notes/") ? "notes" : "tests" });
@@ -160,10 +163,10 @@ function items() {
     return { key: p, kind, folder: name.slice(0, name.indexOf("_")), title: data.titles[p] || name.replace(/^[^_]+_/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "), time: data.added[p] || 0 };
   });
   const fromLinks = data.links.filter(l => isWeb(l.url)).map(l => ({ key: "link:" + l.id, kind: l.kind || "tests", folder: l.folder, title: l.name, url: l.url, time: Number(l.id) || 0 }));
-  return [...fromFiles, ...fromLinks].filter(i => { const f = folderOf(i.folder); return f && shown(f) && (!f.parent || shown(folderOf(f.parent))); });
+  return [...fromFiles, ...fromLinks].filter(i => { const f = folderOf(i.folder); return f && shown(f); });
 }
-const inFolder = (id, list) => list.filter(i => i.folder === id || folderOf(i.folder).parent === id);
-const where = i => { const f = folderOf(i.folder); return (f.parent ? folderOf(f.parent).name + " › " : "") + f.name + " · " + (i.kind === "notes" ? "Notes" : "Test"); };
+const inFolder = (id, list) => list.filter(i => chain(folderOf(i.folder)).some(f => f.id === id));
+const where = i => pathName(folderOf(i.folder)) + " · " + (i.kind === "notes" ? "Notes" : "Test");
 
 /* ---------- GitHub ---------- */
 async function gh(url, opts = {}) {
@@ -283,24 +286,26 @@ function home(list) {
   return h + "</div>";
 }
 function adminHome() {
-  const folders = allFolders().map(f => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(f.icon)} ${esc(f.parent ? folderOf(f.parent).name + " › " : "")}${esc(f.name)}</span>
+  const folders = allFolders().map(f => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(f.icon)} ${esc(pathName(f))}</span>
     <button data-act="hide" data-key="${esc(f.id)}">${data.hidden.includes(f.id) ? "Show" : "Hide"}</button>${data.folders.some(x => x.id === f.id) ? `<button class="danger" data-act="dropFolder" data-key="${esc(f.id)}">🗑</button>` : ""}</div>`).join("");
   return `<div class="panel"><h3>🔑 Access code</h3><p>${data.lock ? "Lock is ON" : "Lock is OFF"}</p><input id="newCode" placeholder="New code, e.g. 6+ characters" autocomplete="off"><button class="primary" data-act="setLock">Save code</button> <button class="danger" data-act="removeLock">Remove lock</button></div>
   <div class="panel"><h3>📢 Notice board</h3><textarea id="notice" rows="3" placeholder="Leave empty to hide">${esc(data.notice)}</textarea><button class="primary" data-act="notice">Save notice</button></div>
   <div class="panel"><h3>⏳ Exam countdown</h3><input id="examName" placeholder="Exam name" value="${esc(data.exam.name || "")}"><input id="examDate" type="date" value="${esc(data.exam.date || "")}"><button class="primary" data-act="exam">Save exam</button></div>
   <div class="panel"><h3>🔗 Add important link</h3><input id="iname" placeholder="Name"><input id="iurl" type="url" placeholder="https://..."><button class="primary" data-act="important">Save link</button></div>
-  <div class="panel"><h3>📁 Folders</h3><input id="fname" placeholder="New folder name"><select id="fparent"><option value="">On Home</option><option value="india">Inside India GK</option><option value="rajasthan">Inside Rajasthan GK</option></select><button class="primary" data-act="addFolder">Add folder</button>${folders}</div>
+  <div class="panel"><h3>📁 Folders</h3><input id="fname" placeholder="New folder name"><select id="fparent"><option value="">On Home</option>${allFolders().map(f => `<option value="${esc(f.id)}">Inside ${esc(pathName(f))}</option>`).join("")}</select><button class="primary" data-act="addFolder">Add folder</button>${folders}</div>
   <div class="panel"><h3>🎨 App appearance</h3><label>Your name (shown at the bottom)<input id="ownerName" value="${esc(data.owner)}"></label><button class="primary" data-act="owner">Save name</button><label>Logo <input type="file" data-look="logo" accept="image/*"></label><label>Background photo <input type="file" data-look="bg" accept="image/*"></label>
   <button class="danger" data-act="reset" data-key="logo">Remove logo</button> <button class="danger" data-act="reset" data-key="bg">Remove background</button></div>`;
 }
 function folderScreen(f, kind, list) {
-  const parent = f.parent ? `<a href="#${esc(f.parent)}">${esc(folderOf(f.parent).name)}</a> › ` : "";
+  const parent = chain(f).slice(0, -1).map(p => `<a href="#${esc(p.id)}">${esc(p.name)}</a> › `).join("");
   const head = `<h2>${esc(f.icon)} ${parent}<a href="#${esc(f.id)}">${esc(f.name)}</a>${kind ? " › " + (kind === "notes" ? "Notes" : "Tests") : ""}</h2>`;
-  if (isGroup(f.id)) return head + `<div class="grid">${childrenOf(f.id).map(c => tile(c, list)).join("")}</div>`;
+  const subs = childrenOf(f.id), subGrid = subs.length ? `<div class="grid" style="margin-bottom:10px">${subs.map(c => tile(c, list)).join("")}</div>` : "";
+  const addSub = token && !TYPES[kind] ? `<div class="panel"><h3>📁 Add sub folder here</h3><input id="fname" placeholder="Folder name"><button class="primary" data-act="addFolder">Add folder</button></div>` : "";
+  if (isGroup(f.id)) return head + subGrid + addSub;
   const mine = list.filter(i => i.folder === f.id);
   if (!TYPES[kind]) {
     const sub = (k, name, icon, color) => `<a class="tile" style="background:${color}" href="#${esc(f.id)}/${k}"><i>${icon}</i><div><b>${name}</b><small>${mine.filter(i => i.kind === k).length} items</small></div></a>`;
-    return head + `<div class="grid">${sub("tests", "Tests", "📝", "#b9a4ff")}${sub("notes", "Notes", "📒", "#ffd257")}</div>`;
+    return head + subGrid + `<div class="grid">${sub("tests", "Tests", "📝", "#b9a4ff")}${sub("notes", "Notes", "📒", "#ffd257")}</div>` + addSub;
   }
   const notes = kind === "notes";
   const form = token ? `<div class="panel"><h3>Add ${notes ? "notes" : "test"}</h3>
@@ -456,12 +461,13 @@ const actions = {
   },
   dropImportant: (_, key) => confirm("Delete this link?") && task(() => saveData(d => d.important = d.important.filter(l => l.id !== key))),
   addFolder: () => {
-    const name = val("fname"), parent = $("fparent").value;
+    const name = val("fname"), parent = $("fparent") ? $("fparent").value : route()[0];
     if (!name) return toast("Enter a folder name.");
     task(() => saveData(d => d.folders.push({ id: "x" + Date.now(), name, parent })));
   },
   hide: (_, key) => task(() => saveData(d => flip(d.hidden, key))),
   dropFolder: (_, key) => {
+    if (allFolders().some(f => f.parent === key)) return toast("Delete its sub folders first.");
     if (inFolder(key, items()).length) return toast("Delete the files inside this folder first.");
     if (confirm("Delete this folder?")) task(() => saveData(d => d.folders = d.folders.filter(f => f.id !== key)));
   },
