@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#0b0b12">
+<title>PrepSphere</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0b0b12;--card:#181824;--line:#2c2c40;--text:#f5f5fa;--mute:#a4a4bd;--accent:#c6ff4a}
+:root.light{--bg:#f3f3fa;--card:#fff;--line:#dedeee;--text:#14141f;--mute:#5d5d75;--accent:#5b32e6}
+body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--text);min-height:100vh}
+body.bg{background-size:cover;background-position:center;background-attachment:fixed}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1080px;margin:auto;padding:0 14px}
+header{display:flex;align-items:center;gap:8px;padding-top:72px;padding-bottom:10px}
+.logo{width:42px;height:42px;border-radius:13px;object-fit:cover;background:var(--card);display:grid;place-items:center;font-size:24px}
+.brand{flex:1;font-size:23px;font-weight:700;line-height:1.1}
+.brand em{font-style:normal;color:var(--accent)}
+.brand small{display:block;font-size:12px;font-weight:400;color:var(--mute)}
+button,.btn{font:500 14px Outfit,system-ui,sans-serif;border:1px solid var(--line);border-radius:12px;padding:8px 12px;cursor:pointer;background:var(--card);color:var(--text);display:inline-block}
+.primary{background:linear-gradient(120deg,#6d4aff,#d63af0);color:#fff;border:0}
+.danger{color:#ff5d7a}
+.on{background:var(--accent);color:var(--bg)}
+input,select,textarea{font:400 15px Outfit,system-ui,sans-serif;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:12px;margin:4px 0;background:var(--card);color:var(--text)}
+h2{font-size:21px;margin:14px 0 10px}
+h3{font-size:16px;margin:14px 0 8px}
+.hero{display:block;background:linear-gradient(120deg,#6d4aff,#d63af0);color:#fff;border-radius:22px;padding:16px;margin:10px 0}
+.hero b{display:block;font-size:19px}
+.notice{background:var(--accent);color:var(--bg);border-radius:16px;padding:12px 14px;margin:10px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:10px 0}
+@media(min-width:700px){.stats{grid-template-columns:repeat(4,1fr)}}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;text-align:left}
+.stat b{display:block;font-size:18px}
+.stat small{color:var(--mute)}
+.meter{height:6px;border-radius:6px;background:var(--line);margin-top:6px;overflow:hidden}
+.meter i{display:block;height:100%;background:var(--accent)}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;grid-auto-flow:dense}
+@media(min-width:700px){.grid{grid-template-columns:repeat(3,1fr)}}
+@media(min-width:980px){.grid{grid-template-columns:repeat(4,1fr)}}
+.tile{display:flex;flex-direction:column;justify-content:space-between;min-height:124px;border-radius:22px;padding:14px;color:#14141f;transition:transform .15s}
+.tile:active{transform:scale(.97)}
+.tile i{font-style:normal;font-size:30px}
+.tile b{display:block;font-size:18px;line-height:1.2;overflow-wrap:anywhere}
+.tile small{opacity:.85}
+.tile .meter{background:rgba(0,0,0,.18)}
+.tile .meter i{background:#14141f}
+.big{grid-row:span 2}
+.big i{font-size:46px}
+.row{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:12px;margin-bottom:9px}
+.row .name{display:block;font-weight:500;overflow-wrap:anywhere}
+.row .where{display:block;font-size:13px;color:var(--mute)}
+.acts{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.panel{background:var(--card);border:2px dashed var(--line);border-radius:18px;padding:14px;margin:14px 0}
+.panel label{display:block;margin-top:8px;font-weight:500}
+.empty{background:var(--card);border-radius:18px;padding:20px;text-align:center;color:var(--mute)}
+#viewer{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:10}
+#viewer .top{display:flex;gap:6px;align-items:center;padding:8px}
+#viewer .top span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#stage{flex:1;overflow:auto;background:#e9e9ef}
+#frame{border:0;width:100%;height:100%;background:#fff;transform-origin:0 0;display:block}
+#doc{display:none}
+#doc img,#doc canvas{display:block;width:100%;height:auto;margin-bottom:8px;background:#fff}
+#doc p{color:#222;padding:20px;text-align:center}
+#login{position:fixed;inset:0;display:none;place-items:center;padding:16px;background:rgba(0,0,0,.7);z-index:11}
+#login div{background:var(--card);border-radius:20px;padding:18px;width:100%;max-width:420px}
+#toast{position:fixed;bottom:16px;left:50%;transform:translateX(-50%);background:var(--text);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;z-index:20;width:max-content;max-width:92%}
+footer{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;padding:26px 14px}
+#stage{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+#doc img,#doc canvas{pointer-events:none}
+@media print{body{display:none}}
+</style>
+</head>
+<body>
+<header class="wrap">
+  <span id="logo"></span>
+  <a class="brand" href="#">Prep<em>Sphere</em><small>Learn, practise, succeed</small></a>
+  <a class="btn" href="#saved" aria-label="Bookmarks">⭐</a>
+  <button id="themeBtn" aria-label="Dark or light mode">🌙</button>
+  <button id="shareBtn" aria-label="Share app">📤</button>
+</header>
+<main class="wrap" id="app"></main>
+<footer>
+  <button id="smaller">A−</button><button id="bigger">A+</button>
+  <button id="installBtn">📲 Install app</button>
+  <button id="adminBtn">🔒 Admin</button>
+</footer>
+<p id="owner" style="text-align:center;padding:0 14px 24px;color:var(--mute)"></p>
+
+<div id="viewer">
+  <div class="top"><button id="back">⬅</button><span id="vtitle"></span><button id="zoomOut" aria-label="Zoom out">−</button><button id="zoomIn" aria-label="Zoom in">+</button><a class="btn" id="vopen" target="_blank" rel="noopener">↗</a></div>
+  <div id="stage"><iframe id="frame" title="File"></iframe><div id="doc"></div></div>
+</div>
+<div id="login"><div>
+  <h3>Admin login</h3>
+  <p>Paste your GitHub token. It stays only in this tab.</p>
+  <input type="password" id="token" placeholder="github_pat_..." autocomplete="current-password">
+  <button class="primary" id="doLogin">Login</button> <button id="cancel">Close</button>
+</div></div>
+<div id="toast"></div>
+
+<script>
+// For a custom domain, enter username and repo name here. Otherwise leave blank.
+const CONFIG = { owner: "", repo: "" };
+const host = location.hostname;
+const OWNER = CONFIG.owner || (host.endsWith(".github.io") ? host.split(".")[0] : "");
+const REPO = CONFIG.repo || (OWNER ? (location.pathname.split("/").filter(p => p && !p.endsWith(".html"))[0] || host) : "");
+const API = `https://api.github.com/repos/${OWNER}/${REPO}`;
+
+const F = (id, name, icon, color, parent = "") => ({ id, name, icon, color, parent });
+const BUILT = [
+  F("india", "India GK", "🇮🇳", "#3ddcff"), F("rajasthan", "Rajasthan GK", "🏰", "#c6ff4a"),
+  F("gk-history", "History", "🏛️", "#b9a4ff", "india"), F("gk-geography", "Geography", "🌍", "#5ff2c2", "india"),
+  F("gk-polity", "Polity", "⚖️", "#ff8fb3", "india"), F("gk-economy", "Economy", "💰", "#ffd257", "india"),
+  F("raj-history", "History", "⚔️", "#ff9d6c", "rajasthan"), F("raj-geography", "Geography", "🐪", "#ffd257", "rajasthan"),
+  F("raj-polity", "Polity", "🏢", "#8ec5ff", "rajasthan"), F("raj-economy", "Economy", "🌾", "#5ff2c2", "rajasthan"),
+  F("maths", "Maths", "➗", "#ff5d8f"), F("reasoning", "Reasoning", "🧩", "#b9a4ff"), F("science", "Science", "🔬", "#5ff2c2"),
+  F("current", "Current Affairs", "📰", "#ff9d6c"), F("hindi", "Hindi", "🪔", "#ffd257"), F("english", "English", "🔤", "#8ec5ff"),
+  F("computer", "Computer", "💻", "#d8d8ee"), F("ncert", "NCERT", "📘", "#3ddcff"), F("rbse", "RBSE", "🎓", "#ff8fb3")];
+const GROUPS = ["india", "rajasthan"];
+const COLORS = ["#3ddcff", "#c6ff4a", "#ff5d8f", "#b9a4ff", "#ffd257", "#5ff2c2", "#ff9d6c"];
+const TYPES = { tests: /\.html?$/i, notes: /\.(pdf|html?|jpe?g|png|webp)$/i };
+
+let data = { tests: [], notes: [], links: [], logo: "", bg: "", titles: {}, added: {}, folders: [], hidden: [], notice: "", exam: {}, important: [], owner: "Shabbir Ahmed", lock: "" };
+let files = [], token = "", query = "", installEvent = null, busy = false;
+const preview = {};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const enc = p => p.split("/").map(encodeURIComponent).join("/");
+const isWeb = u => /^https?:\/\//i.test(u);
+const load_ = (k, d) => { try { const v = JSON.parse(localStorage.getItem("ps_" + REPO + k)); return v === null ? d : v; } catch (e) { return d; } };
+const store = (k, v) => { try { localStorage.setItem("ps_" + REPO + k, JSON.stringify(v)); } catch (e) {} };
+try { token = sessionStorage.getItem("ps_token") || ""; } catch (e) {}
+// Ye sab har student ke apne phone mein save hota hai
+const me = { done: [], marks: [], last: "", days: {}, goal: 30, light: false, size: 100, key: "", ...load_("me", {}) };
+const saveMe = () => store("me", me);
+
+function toast(msg) {
+  $("toast").textContent = msg; $("toast").style.display = "block";
+  clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").style.display = "none", 4000);
+}
+
+/* ---------- folders and items ---------- */
+const allFolders = () => [...BUILT, ...data.folders.map((f, i) => ({ icon: "📁", color: COLORS[i % COLORS.length], parent: "", ...f }))];
+const folderOf = id => allFolders().find(f => f.id === id);
+// chain = a folder with all the folders above it
+const chain = f => f.parent && folderOf(f.parent) ? [...chain(folderOf(f.parent)), f] : [f];
+const pathName = f => chain(f).map(x => x.name).join(" › ");
+const shown = f => !!token || chain(f).every(x => !data.hidden.includes(x.id));
+const isGroup = id => GROUPS.includes(id);
+const childrenOf = id => allFolders().filter(f => f.parent === id && shown(f));
+const pathInfo = p => ({ name: p.split("/").pop(), kind: p.startsWith("notes/") ? "notes" : "tests" });
+function isStudyFile(p) {
+  const { name, kind } = pathInfo(p);
+  const place = kind === "notes" ? /^notes\/[^/]+$/ : /^(tests\/)?[^/]+$/;
+  return place.test(p) && TYPES[kind].test(p) && allFolders().some(f => name.startsWith(f.id + "_"));
+}
+function items() {
+  const fromFiles = files.filter(isStudyFile).map(p => {
+    const { name, kind } = pathInfo(p);
+    return { key: p, kind, folder: name.slice(0, name.indexOf("_")), title: data.titles[p] || name.replace(/^[^_]+_/, "").replace(/\.[^.]+$/, "").replace(/_/g, " "), time: data.added[p] || 0 };
+  });
+  const fromLinks = data.links.filter(l => isWeb(l.url)).map(l => ({ key: "link:" + l.id, kind: l.kind || "tests", folder: l.folder, title: l.name, url: l.url, time: Number(l.id) || 0 }));
+  return [...fromFiles, ...fromLinks].filter(i => { const f = folderOf(i.folder); return f && shown(f); });
+}
+const inFolder = (id, list) => list.filter(i => chain(folderOf(i.folder)).some(f => f.id === id));
+const where = i => pathName(folderOf(i.folder)) + " · " + (i.kind === "notes" ? "Notes" : "Test");
+
+/* ---------- GitHub ---------- */
+async function gh(url, opts = {}) {
+  const headers = { Accept: "application/vnd.github+json" };
+  if (token) headers.Authorization = "Bearer " + token;
+  const r = await fetch(url, { ...opts, headers, cache: "no-store" });
+  if (!r.ok) { const e = new Error("GitHub error " + r.status); e.status = r.status; throw e; }
+  return r.json();
+}
+const toB64 = buf => { const b = new Uint8Array(buf); let s = ""; for (let i = 0; i < b.length; i += 32768) s += String.fromCharCode(...b.subarray(i, i + 32768)); return btoa(s); };
+const fromB64 = s => new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\n/g, "")), c => c.charCodeAt(0)));
+async function getFile(path) {
+  try { return await gh(`${API}/contents/${enc(path)}`); }
+  catch (e) { if (e.status === 404) return null; throw e; }
+}
+async function putFile(path, content) {
+  const old = await getFile(path);
+  await gh(`${API}/contents/${enc(path)}`, { method: "PUT", body: JSON.stringify({ message: "Update " + path, content, sha: old ? old.sha : undefined }) });
+}
+async function removeFile(path) {
+  const old = await getFile(path);
+  if (old) await gh(`${API}/contents/${enc(path)}`, { method: "DELETE", body: JSON.stringify({ message: "Delete " + path, sha: old.sha }) });
+}
+async function saveData(change) {
+  const old = await getFile("data.json");
+  const d = { ...data, ...(old ? JSON.parse(fromB64(old.content)) : {}) };
+  change(d);
+  const content = toB64(new TextEncoder().encode(JSON.stringify(d, null, 2)));
+  await gh(`${API}/contents/data.json`, { method: "PUT", body: JSON.stringify({ message: "Update data", content, sha: old ? old.sha : undefined }) });
+  data = d;
+}
+async function task(fn) {
+  if (busy) return toast("Please wait, another task is running...");
+  busy = true; toast("Saving...");
+  try { await fn(); toast("Done ✅ Everyone will see it in 1-2 minutes."); }
+  catch (e) { toast("Failed: " + e.message + ". Check the token permissions."); }
+  busy = false; render();
+}
+async function load() {
+  try { const r = await fetch("data.json?t=" + Date.now()); if (r.ok) data = { ...data, ...await r.json() }; } catch (e) {}
+  files = [...data.tests, ...data.notes];
+  if (OWNER) {
+    const cache = load_("cache", null);
+    if (cache && !token && Date.now() - cache.time < 300000) files = cache.files;
+    else try {
+      if (token) { const d = await getFile("data.json"); if (d) data = { ...data, ...JSON.parse(fromB64(d.content)) }; }
+      const tree = await gh(`${API}/git/trees/HEAD?recursive=1`);
+      files = tree.tree.map(x => x.path).filter(p => TYPES.notes.test(p));
+      store("cache", { time: Date.now(), files });
+    } catch (e) {
+      if (cache) files = [...new Set([...cache.files, ...files])];
+      if (token) toast("Could not load list: " + e.message);
+    }
+  }
+  render();
+  if (location.hash.startsWith("#open/")) openShared();
+}
+
+/* ---------- study time, streak ---------- */
+const dayKey = (d = new Date()) => `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`;
+let timerOn = load_("timer", 0), lastTick = Date.now();
+function tick() {
+  const now = Date.now(), viewing = $("viewer").style.display === "flex" && !document.hidden;
+  let secs = 0;
+  if (timerOn) { secs = (now - timerOn) / 1000; timerOn = now; store("timer", timerOn); }
+  else if (viewing) secs = Math.min((now - lastTick) / 1000, 2);
+  lastTick = now;
+  if (!secs) return;
+  const k = dayKey(); me.days[k] = (me.days[k] || 0) + Math.min(secs, 4 * 3600); saveMe();
+  const el = $("minutes"); if (el) el.textContent = `${Math.floor(me.days[k] / 60)} / ${me.goal} min`;
+}
+setInterval(tick, 1000);
+function streak() {
+  const d = new Date(); let n = 0;
+  if (!(me.days[dayKey(d)] >= 60)) d.setDate(d.getDate() - 1);
+  while (me.days[dayKey(d)] >= 60) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+
+/* ---------- screens ---------- */
+const meter = (a, b) => `<div class="meter"><i style="width:${b ? Math.min(100, Math.round(a / b * 100)) : 0}%"></i></div>`;
+function tile(f, list, big) {
+  const mine = inFolder(f.id, list), tests = mine.filter(i => i.kind === "tests"), done = tests.filter(i => me.done.includes(i.key)).length;
+  return `<a class="tile${big ? " big" : ""}" style="background:${esc(f.color)}${data.hidden.includes(f.id) ? ";opacity:.45" : ""}" href="#${esc(f.id)}"><i>${esc(f.icon)}</i><div><b>${esc(f.name)}</b><small>${tests.length} tests · ${mine.length - tests.length} notes</small>${meter(done, tests.length)}</div></a>`;
+}
+function row(i) {
+  const on = list => list.includes(i.key) ? " on" : "";
+  const b = (act, label, cls = "") => `<button class="${cls}" data-act="${act}" data-key="${esc(i.key)}">${label}</button>`;
+  return `<div class="row"><span class="name">${i.kind === "notes" ? "📒" : "📝"} ${esc(i.title)}</span><span class="where">${esc(where(i))}</span><div class="acts">
+    ${b("open", "Open", "primary")}${b("done", "✅ Done", on(me.done))}${b("mark", "⭐", on(me.marks))}${b("share", "📤")}
+    ${token ? b("rename", "✏️ Rename") + b("delete", "🗑 Delete", "danger") : ""}</div></div>`;
+}
+const rows = (list, empty = "Nothing here yet.") => list.map(row).join("") || `<div class="empty">${empty}</div>`;
+
+function results(list) {
+  const q = query.trim().toLowerCase();
+  $("below").style.display = q ? "none" : "block";
+  $("found").innerHTML = q ? rows(list.filter(i => (i.title + " " + where(i)).toLowerCase().includes(q)), "No match found.") : "";
+}
+function home(list) {
+  const last = list.find(i => i.key === me.last), today = me.days[dayKey()] || 0;
+  const exam = data.exam && data.exam.date ? Math.ceil((new Date(data.exam.date + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
+  const recent = list.filter(i => i.time).sort((a, b) => b.time - a.time).slice(0, 3);
+  const important = data.important.filter(l => isWeb(l.url));
+  let h = `<input id="search" type="search" placeholder="🔍 Search tests and notes" value="${esc(query)}"><div id="found"></div><div id="below">`;
+  if (data.notice) h += `<div class="notice">📢 ${esc(data.notice)}</div>`;
+  if (last) h += `<button class="hero" style="width:100%;text-align:left" data-act="open" data-key="${esc(last.key)}"><small>▶ Continue studying</small><b>${esc(last.title)}</b><small>${esc(where(last))}</small></button>`;
+  h += `<div class="stats">
+    <div class="stat"><small>🔥 Streak</small><b>${streak()} days</b></div>
+    <button class="stat" data-act="goal"><small>🎯 Daily goal</small><b id="minutes">${Math.floor(today / 60)} / ${me.goal} min</b>${meter(today / 60, me.goal)}</button>
+    <button class="stat${timerOn ? " on" : ""}" data-act="timer"><small style="color:inherit">⏱️ Study timer</small><b>${timerOn ? "Stop" : "Start"}</b></button>
+    <div class="stat"><small>⏳ ${esc(exam === null ? "Exam" : data.exam.name || "Exam")}</small><b>${exam === null ? "Not set" : exam < 0 ? "Over" : exam === 0 ? "Today!" : exam + " days left"}</b></div></div>`;
+  h += `<h3>Subjects</h3><div class="grid">${childrenOf("").map(f => tile(f, list, f.id === "rajasthan")).join("")}</div>`;
+  if (recent.length) h += `<h3>🆕 Recently added</h3>${rows(recent)}`;
+  if (important.length) h += `<h3>🔗 Important links</h3>` + important.map(l => `<div class="row"><a class="name" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>${token ? `<div class="acts"><button class="danger" data-act="dropImportant" data-key="${esc(l.id)}">🗑 Delete</button></div>` : ""}</div>`).join("");
+  if (token) h += adminHome();
+  return h + "</div>";
+}
+function adminHome() {
+  const folders = allFolders().map(f => `<div class="acts" style="align-items:center"><span style="flex:1">${esc(f.icon)} ${esc(pathName(f))}</span>
+    <button data-act="hide" data-key="${esc(f.id)}">${data.hidden.includes(f.id) ? "Show" : "Hide"}</button>${data.folders.some(x => x.id === f.id) ? `<button class="danger" data-act="dropFolder" data-key="${esc(f.id)}">🗑</button>` : ""}</div>`).join("");
+  return `<div class="panel"><h3>🔑 Access code</h3><p>${data.lock ? "Lock is ON" : "Lock is OFF"}</p><input id="newCode" placeholder="New code, e.g. 6+ characters" autocomplete="off"><button class="primary" data-act="setLock">Save code</button> <button class="danger" data-act="removeLock">Remove lock</button></div>
+  <div class="panel"><h3>📢 Notice board</h3><textarea id="notice" rows="3" placeholder="Leave empty to hide">${esc(data.notice)}</textarea><button class="primary" data-act="notice">Save notice</button></div>
+  <div class="panel"><h3>⏳ Exam countdown</h3><input id="examName" placeholder="Exam name" value="${esc(data.exam.name || "")}"><input id="examDate" type="date" value="${esc(data.exam.date || "")}"><button class="primary" data-act="exam">Save exam</button></div>
+  <div class="panel"><h3>🔗 Add important link</h3><input id="iname" placeholder="Name"><input id="iurl" type="url" placeholder="https://..."><button class="primary" data-act="important">Save link</button></div>
+  <div class="panel"><h3>📁 Folders</h3><input id="fname" placeholder="New folder name"><select id="fparent"><option value="">On Home</option>${allFolders().map(f => `<option value="${esc(f.id)}">Inside ${esc(pathName(f))}</option>`).join("")}</select><button class="primary" data-act="addFolder">Add folder</button>${folders}</div>
+  <div class="panel"><h3>🎨 App appearance</h3><label>Your name (shown at the bottom)<input id="ownerName" value="${esc(data.owner)}"></label><button class="primary" data-act="owner">Save name</button><label>Logo <input type="file" data-look="logo" accept="image/*"></label><label>Background photo <input type="file" data-look="bg" accept="image/*"></label>
+  <button class="danger" data-act="reset" data-key="logo">Remove logo</button> <button class="danger" data-act="reset" data-key="bg">Remove background</button></div>`;
+}
+function folderScreen(f, kind, list) {
+  const parent = chain(f).slice(0, -1).map(p => `<a href="#${esc(p.id)}">${esc(p.name)}</a> › `).join("");
+  const head = `<h2>${esc(f.icon)} ${parent}<a href="#${esc(f.id)}">${esc(f.name)}</a>${kind ? " › " + (kind === "notes" ? "Notes" : "Tests") : ""}</h2>`;
+  const subs = childrenOf(f.id), subGrid = subs.length ? `<div class="grid" style="margin-bottom:10px">${subs.map(c => tile(c, list)).join("")}</div>` : "";
+  const addSub = token && !TYPES[kind] ? `<div class="panel"><h3>📁 Add sub folder here</h3><input id="fname" placeholder="Folder name"><button class="primary" data-act="addFolder">Add folder</button></div>` : "";
+  if (isGroup(f.id)) return head + subGrid + addSub;
+  const mine = list.filter(i => i.folder === f.id);
+  if (!TYPES[kind]) {
+    const sub = (k, name, icon, color) => `<a class="tile" style="background:${color}" href="#${esc(f.id)}/${k}"><i>${icon}</i><div><b>${name}</b><small>${mine.filter(i => i.kind === k).length} items</small></div></a>`;
+    return head + subGrid + `<div class="grid">${sub("tests", "Tests", "📝", "#b9a4ff")}${sub("notes", "Notes", "📒", "#ffd257")}</div>` + addSub;
+  }
+  const notes = kind === "notes";
+  const form = token ? `<div class="panel"><h3>Add ${notes ? "notes" : "test"}</h3>
+    <label>Upload ${notes ? "PDF, image or HTML" : "HTML"} files <input type="file" id="up" accept="${notes ? ".pdf,.html,.htm,.jpg,.jpeg,.png,.webp" : ".html,.htm"}" multiple></label>
+    <label>Or add a link</label><input id="lname" placeholder="Name"><input id="lurl" type="url" placeholder="https://..."><button class="primary" data-act="addLink">Save link</button></div>` : "";
+  return head + form + rows(mine.filter(i => i.kind === kind));
+}
+function applyLook() {
+  const logo = preview.logo || data.logo, bg = preview.bg || data.bg;
+  $("logo").innerHTML = logo ? `<img class="logo" alt="logo" src="${esc(logo)}">` : `<span class="logo">📚</span>`;
+  $("owner").textContent = data.owner ? "Made by " + data.owner : "";
+  document.documentElement.classList.toggle("light", me.light);
+  document.body.classList.toggle("bg", !!bg);
+  const shade = me.light ? "rgba(243,243,250,.82)" : "rgba(11,11,18,.82)";
+  document.body.style.backgroundImage = bg ? `linear-gradient(${shade},${shade}),url("${bg}")` : "";
+  document.body.style.zoom = me.size / 100;
+  $("themeBtn").textContent = me.light ? "🌙" : "☀️";
+  $("adminBtn").textContent = token ? "🔓 Admin logout" : "🔒 Admin";
+}
+const route = () => location.hash.slice(1).split("/");
+// Access code is a light lock only: files in a public repo stay reachable directly
+const locked = () => !!data.lock && !token && me.key !== data.lock;
+async function codeHash(code) {
+  const bytes = await crypto.subtle.digest("SHA-256", new TextEncoder().encode("prepsphere:" + code.trim().toLowerCase()));
+  return [...new Uint8Array(bytes)].map(b => b.toString(16).padStart(2, "0")).join("");
+}
+function render() {
+  applyLook();
+  if (locked()) {
+    $("app").innerHTML = `<div class="panel" style="text-align:center;margin-top:40px"><h2>🔑 Enter access code</h2><input id="code" placeholder="Access code" autocomplete="off"><button class="primary" data-act="unlock">Open</button></div>`;
+    return;
+  }
+  const [id, kind] = route(), list = items(), f = folderOf(id);
+  if (id === "saved") $("app").innerHTML = `<h2>⭐ Bookmarks</h2>${rows(list.filter(i => me.marks.includes(i.key)), "Tap ⭐ on any test or notes to save it here.")}`;
+  else if (f && shown(f)) $("app").innerHTML = folderScreen(f, kind, list);
+  else { $("app").innerHTML = home(list); results(list); }
+}
+
+/* ---------- viewer ---------- */
+let docRun = 0, zoom = 1;
+function applyZoom() {
+  $("frame").style.width = $("frame").style.height = 100 / zoom + "%";
+  $("frame").style.transform = `scale(${zoom})`;
+  $("doc").style.width = zoom * 100 + "%";
+}
+function openViewer(item) {
+  const external = !!item.url && new URL(item.url).origin !== location.origin;
+  const url = item.url || enc(item.key), path = url.split(/[?#]/)[0];
+  const isPdf = !external && /\.pdf$/i.test(path), isImage = !external && /\.(jpe?g|png|webp)$/i.test(path);
+  me.last = item.key; saveMe();
+  const run = ++docRun, box = $("doc");
+  $("vtitle").textContent = item.title;
+  // New tab button only for outside links, so uploaded files are not offered for saving
+  $("vopen").style.display = external ? "" : "none";
+  if (external) $("vopen").href = url; else $("vopen").removeAttribute("href");
+  box.innerHTML = ""; box.style.display = isPdf || isImage ? "block" : "none";
+  $("frame").style.display = isPdf || isImage ? "none" : "block";
+  zoom = 1; applyZoom(); lastTick = Date.now();
+  if ($("viewer").style.display !== "flex") history.pushState({ viewer: 1 }, "");
+  $("viewer").style.display = "flex";
+  if (isImage) { const img = new Image(); img.src = url; img.alt = item.title; box.append(img); return; }
+  if (isPdf) return showPdf(url, box, run);
+  // While admin is logged in, files cannot access the token
+  const same = external || !token ? " allow-same-origin" : "";
+  $("frame").setAttribute("sandbox", "allow-scripts allow-forms allow-modals allow-popups" + same);
+  $("frame").src = url;
+}
+const PDFJS = "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/";
+async function showPdf(url, box, run) {
+  box.innerHTML = "<p>Loading...</p>";
+  try {
+    if (!window.pdfjsLib) await new Promise((ok, no) => { const t = document.createElement("script"); t.src = PDFJS + "pdf.min.js"; t.onload = ok; t.onerror = no; document.head.append(t); });
+    pdfjsLib.GlobalWorkerOptions.workerSrc = PDFJS + "pdf.worker.min.js";
+    const pdf = await pdfjsLib.getDocument({ url, isEvalSupported: false }).promise;
+    if (run !== docRun) return;
+    box.innerHTML = "";
+    for (let n = 1; n <= pdf.numPages; n++) {
+      const page = await pdf.getPage(n);
+      if (run !== docRun) return;
+      const view = page.getViewport({ scale: 1000 / page.getViewport({ scale: 1 }).width });
+      const canvas = document.createElement("canvas");
+      canvas.width = view.width; canvas.height = view.height; box.append(canvas);
+      await page.render({ canvasContext: canvas.getContext("2d"), viewport: view }).promise;
+    }
+  } catch (e) { if (run === docRun) box.innerHTML = "<p>Could not open. Check internet. If you just uploaded it, wait 2 minutes.</p>"; }
+}
+function closeViewer() {
+  if ($("viewer").style.display !== "flex") return;
+  tick(); docRun++; $("doc").innerHTML = ""; $("viewer").style.display = "none"; $("frame").src = "about:blank"; render();
+}
+function openShared() {
+  if (locked()) return;
+  let key = "";
+  try { key = decodeURIComponent(location.hash.slice(6)); } catch (e) {}
+  const item = items().find(i => i.key === key);
+  history.replaceState(null, "", location.pathname + (item ? "#" + item.folder + "/" + item.kind : ""));
+  render();
+  if (item) openViewer(item); else toast("This item is not available yet.");
+}
+async function share(title, url) {
+  try {
+    if (navigator.share) await navigator.share({ title, url });
+    else { await navigator.clipboard.writeText(url); toast("Link copied"); }
+  } catch (e) { if (e.name !== "AbortError") prompt("Copy this link", url); }
+}
+const appUrl = () => location.origin + location.pathname;
+
+/* ---------- actions ---------- */
+const flip = (list, key) => list.includes(key) ? list.splice(list.indexOf(key), 1) : list.push(key);
+const val = id => $(id).value.trim();
+const actions = {
+  unlock: async () => {
+    const hash = await codeHash(val("code"));
+    if (hash !== data.lock) return toast("Wrong code");
+    me.key = hash; saveMe(); render();
+    if (location.hash.startsWith("#open/")) openShared();
+  },
+  setLock: async () => {
+    const code = val("newCode");
+    if (code.length < 4) return toast("Use at least 4 characters.");
+    const hash = await codeHash(code);
+    task(() => saveData(d => d.lock = hash));
+  },
+  removeLock: () => confirm("Remove the access code?") && task(() => saveData(d => d.lock = "")),
+  open: i => openViewer(i),
+  done: i => { flip(me.done, i.key); saveMe(); render(); },
+  mark: i => { flip(me.marks, i.key); saveMe(); render(); },
+  share: i => share(i.title, appUrl() + "#open/" + encodeURIComponent(i.key)),
+  rename: i => {
+    const name = (prompt("New name", i.title) || "").trim();
+    if (name) task(() => saveData(d => { if (i.url) d.links.find(l => "link:" + l.id === i.key).name = name; else d.titles[i.key] = name; }));
+  },
+  delete: i => confirm("Delete this?") && task(async () => {
+    if (i.url) return saveData(d => d.links = d.links.filter(l => "link:" + l.id !== i.key));
+    await removeFile(i.key);
+    files = files.filter(p => p !== i.key); store("cache", { time: Date.now(), files });
+    await saveData(d => { d.tests = d.tests.filter(p => p !== i.key); d.notes = d.notes.filter(p => p !== i.key); delete d.titles[i.key]; delete d.added[i.key]; });
+  }),
+  goal: () => { const n = parseInt(prompt("Daily goal in minutes", me.goal), 10); if (n > 0 && n <= 1000) { me.goal = n; saveMe(); render(); } },
+  timer: () => { tick(); timerOn = timerOn ? 0 : Date.now(); store("timer", timerOn); render(); },
+  addLink: () => {
+    const [folder, kind] = route(), name = val("lname"), url = val("lurl");
+    if (!name || !isWeb(url)) return toast("Enter a name and an https:// link.");
+    task(() => saveData(d => d.links.push({ id: String(Date.now()), folder, kind, name, url })));
+  },
+  owner: () => { const name = val("ownerName"); task(() => saveData(d => d.owner = name)); },
+  notice: () => { const text = val("notice"); task(() => saveData(d => d.notice = text)); },
+  exam: () => { const exam = { name: val("examName"), date: val("examDate") }; task(() => saveData(d => d.exam = exam)); },
+  important: () => {
+    const name = val("iname"), url = val("iurl");
+    if (!name || !isWeb(url)) return toast("Enter a name and an https:// link.");
+    task(() => saveData(d => d.important.push({ id: String(Date.now()), name, url })));
+  },
+  dropImportant: (_, key) => confirm("Delete this link?") && task(() => saveData(d => d.important = d.important.filter(l => l.id !== key))),
+  addFolder: () => {
+    const name = val("fname"), parent = $("fparent") ? $("fparent").value : route()[0];
+    if (!name) return toast("Enter a folder name.");
+    task(() => saveData(d => d.folders.push({ id: "x" + Date.now(), name, parent })));
+  },
+  hide: (_, key) => task(() => saveData(d => flip(d.hidden, key))),
+  dropFolder: (_, key) => {
+    if (allFolders().some(f => f.parent === key)) return toast("Delete its sub folders first.");
+    if (inFolder(key, items()).length) return toast("Delete the files inside this folder first.");
+    if (confirm("Delete this folder?")) task(() => saveData(d => d.folders = d.folders.filter(f => f.id !== key)));
+  },
+  reset: (_, key) => task(async () => { await saveData(d => d[key] = ""); delete preview[key]; })
+};
+$("app").addEventListener("click", e => {
+  const b = e.target.closest("[data-act]"); if (!b) return;
+  actions[b.dataset.act](items().find(i => i.key === b.dataset.key), b.dataset.key);
+});
+$("app").addEventListener("input", e => { if (e.target.id === "search") { query = e.target.value; results(items()); } });
+$("app").addEventListener("change", e => {
+  const input = e.target, list = input.type === "file" ? [...input.files] : [];
+  if (!list.length) return;
+  if (list.some(f => f.size > 20 * 1024 * 1024)) return toast("File must be smaller than 20 MB.");
+  if (input.id === "up") {
+    const [folder, kind] = route();
+    if (list.some(f => !TYPES[kind].test(f.name))) return toast("This file type is not allowed here.");
+    task(async () => {
+      for (const f of list) {
+        let name = f.name.replace(/[\\/#?%]/g, "-");
+        if (!name.startsWith(folder + "_")) name = folder + "_" + name;
+        const path = kind + "/" + name;
+        if (files.includes(path) && !confirm(name + " already exists. Replace it?")) continue;
+        await putFile(path, toB64(await f.arrayBuffer()));
+        if (!files.includes(path)) files.push(path);
+        store("cache", { time: Date.now(), files });
+        await saveData(d => { if (!d[kind].includes(path)) d[kind].push(path); d.added[path] = Date.now(); });
+      }
+    });
+  } else if (input.dataset.look) {
+    const key = input.dataset.look, f = list[0];
+    task(async () => {
+      const path = `assets/${key}-${Date.now()}.${f.name.split(".").pop().toLowerCase().replace(/[^a-z0-9]/g, "")}`;
+      await putFile(path, toB64(await f.arrayBuffer()));
+      await saveData(d => d[key] = path);
+      preview[key] = URL.createObjectURL(f);
+    });
+  }
+});
+
+// Stop long-press menu and save shortcut inside the viewer
+const block = e => e.preventDefault();
+function protect(doc) {
+  doc.addEventListener("contextmenu", block);
+  doc.addEventListener("dragstart", block);
+  doc.addEventListener("keydown", e => { if ((e.ctrlKey || e.metaKey) && /^[sp]$/i.test(e.key)) e.preventDefault(); });
+}
+protect(document.getElementById("viewer"));
+$("frame").addEventListener("load", () => {
+  try {
+    const d = $("frame").contentDocument;
+    protect(d);
+    const style = d.createElement("style");
+    style.textContent = "*{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}input,textarea{user-select:text!important;-webkit-user-select:text!important}@media print{body{display:none!important}}";
+    d.head.append(style);
+  } catch (e) {} // outside sites and admin mode cannot be changed
+});
+$("back").onclick = () => history.back();
+addEventListener("popstate", closeViewer);
+$("zoomIn").onclick = () => { zoom = Math.min(3, zoom + .25); applyZoom(); };
+$("zoomOut").onclick = () => { zoom = Math.max(.75, zoom - .25); applyZoom(); };
+$("themeBtn").onclick = () => { me.light = !me.light; saveMe(); applyLook(); };
+$("smaller").onclick = () => { me.size = Math.max(85, me.size - 10); saveMe(); applyLook(); };
+$("bigger").onclick = () => { me.size = Math.min(135, me.size + 10); saveMe(); applyLook(); };
+$("shareBtn").onclick = () => share("PrepSphere", appUrl());
+
+// Install on home screen: app icon is drawn from the PrepSphere logo
+const ICON_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"1024\" viewBox=\"0 0 512 512\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#6d4aff\"/><stop offset=\"1\" stop-color=\"#d63af0\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#g)\"/><circle cx=\"256\" cy=\"256\" r=\"150\" fill=\"#0b0b12\"/><path d=\"M46 256A210 72 0 0 1 466 256\" transform=\"rotate(-20 256 256) translate(0 30)\" fill=\"none\" stroke=\"#3ddcff\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M256 200C228 176 190 172 160 180V296C190 288 228 292 256 316Z\" fill=\"#fff\"/><path d=\"M256 200C284 176 322 172 352 180V296C322 288 284 292 256 316Z\" fill=\"#c6ff4a\"/><path d=\"M466 256A210 72 0 0 1 46 256\" transform=\"rotate(-20 256 256) translate(0 30)\" fill=\"none\" stroke=\"#3ddcff\" stroke-width=\"16\" stroke-linecap=\"round\"/><circle cx=\"388\" cy=\"132\" r=\"24\" fill=\"#c6ff4a\"/></svg>";
+(function () {
+  const img = new Image();
+  img.onload = () => {
+    const png = size => { const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(img, 0, 0, size, size); return c.toDataURL("image/png"); };
+    const small = png(192), large = png(512), url = appUrl();
+    const manifest = { name: "PrepSphere", short_name: "PrepSphere", start_url: url, scope: url.replace(/[^/]*$/, ""), display: "standalone", background_color: "#0b0b12", theme_color: "#0b0b12",
+      icons: [{ src: small, sizes: "192x192", type: "image/png" }, { src: large, sizes: "512x512", type: "image/png" }, { src: large, sizes: "512x512", type: "image/png", purpose: "maskable" }] };
+    for (const [rel, href] of [["manifest", "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest))], ["apple-touch-icon", large], ["icon", small]]) {
+      const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.append(l);
+    }
+  };
+  img.src = "data:image/svg+xml," + encodeURIComponent(ICON_SVG);
+})();
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
+$("installBtn").onclick = async () => {
+  if (!installEvent) return toast("In Chrome tap ⋮ then 'Add to Home screen'.");
+  installEvent.prompt(); installEvent = null;
+};
+
+$("adminBtn").onclick = () => {
+  if (token) { token = ""; try { sessionStorage.removeItem("ps_token"); } catch (e) {} return render(); }
+  if (!OWNER) return toast("Admin works only on GitHub Pages.");
+  $("login").style.display = "grid";
+};
+$("cancel").onclick = () => $("login").style.display = "none";
+$("doLogin").onclick = async () => {
+  token = $("token").value.trim();
+  try {
+    const repo = await gh(API);
+    if (!token || !repo.permissions || !repo.permissions.push) throw new Error("no write access");
+    try { sessionStorage.setItem("ps_token", token); } catch (e) {}
+    $("token").value = ""; $("login").style.display = "none";
+    toast("Admin logged in ✅"); load();
+  } catch (e) { token = ""; toast("Login failed: " + e.message); }
+};
+addEventListener("hashchange", () => { closeViewer(); if (location.hash.startsWith("#open/")) return openShared(); query = ""; render(); scrollTo(0, 0); });
+load();
+</script>
+</body>
+</html>
