@@ -14,7 +14,7 @@ body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--te
 body.bg{background-size:cover;background-position:center;background-attachment:fixed}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1080px;margin:auto;padding:0 14px}
-header{display:flex;align-items:center;gap:8px;padding-top:100px;padding-bottom:10px}
+header{display:flex;align-items:center;gap:8px;padding-top:110px;padding-bottom:10px}
 .logo{width:42px;height:42px;border-radius:13px;object-fit:cover;background:var(--card);display:grid;place-items:center;font-size:24px}
 .brand{flex:1;font-size:23px;font-weight:700;line-height:1.1}
 .brand em{font-style:normal;color:var(--accent)}
@@ -269,7 +269,6 @@ function results(list) {
 function home(list) {
   const last = list.find(i => i.key === me.last), today = me.days[dayKey()] || 0;
   const exam = data.exam && data.exam.date ? Math.ceil((new Date(data.exam.date + "T00:00") - new Date().setHours(0, 0, 0, 0)) / 86400000) : null;
-  const recent = list.filter(i => i.time).sort((a, b) => b.time - a.time).slice(0, 3);
   const important = data.important.filter(l => isWeb(l.url));
   let h = `<input id="search" type="search" placeholder="🔍 Search tests and notes" value="${esc(query)}"><div id="found"></div><div id="below">`;
   if (data.notice) h += `<div class="notice">📢 ${esc(data.notice)}</div>`;
@@ -280,7 +279,6 @@ function home(list) {
     <button class="stat${timerOn ? " on" : ""}" data-act="timer"><small style="color:inherit">⏱️ Study timer</small><b>${timerOn ? "Stop" : "Start"}</b></button>
     <div class="stat"><small>⏳ ${esc(exam === null ? "Exam" : data.exam.name || "Exam")}</small><b>${exam === null ? "Not set" : exam < 0 ? "Over" : exam === 0 ? "Today!" : exam + " days left"}</b></div></div>`;
   h += `<h3>Subjects</h3><div class="grid">${childrenOf("").map(f => tile(f, list, f.id === "rajasthan")).join("")}</div>`;
-  if (recent.length) h += `<h3>🆕 Recently added</h3>${rows(recent)}`;
   if (important.length) h += `<h3>🔗 Important links</h3>` + important.map(l => `<div class="row"><a class="name" href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.name)} ↗</a>${token ? `<div class="acts"><button class="danger" data-act="dropImportant" data-key="${esc(l.id)}">🗑 Delete</button></div>` : ""}</div>`).join("");
   if (token) h += adminHome();
   return h + "</div>";
@@ -300,7 +298,7 @@ function folderScreen(f, kind, list) {
   const parent = chain(f).slice(0, -1).map(p => `<a href="#${esc(p.id)}">${esc(p.name)}</a> › `).join("");
   const head = `<h2>${esc(f.icon)} ${parent}<a href="#${esc(f.id)}">${esc(f.name)}</a>${kind ? " › " + (kind === "notes" ? "Notes" : "Tests") : ""}</h2>`;
   const subs = childrenOf(f.id), subGrid = subs.length ? `<div class="grid" style="margin-bottom:10px">${subs.map(c => tile(c, list)).join("")}</div>` : "";
-  const addSub = token ? `<div class="panel"><h3>📁 Add sub folder inside ${esc(f.name)}</h3><input id="fname" placeholder="New sub folder name"><button class="primary" data-act="addFolder">Add sub folder</button></div>` : "";
+  const addSub = token && !TYPES[kind] ? `<div class="panel"><h3>📁 Add sub folder here</h3><input id="fname" placeholder="Folder name"><button class="primary" data-act="addFolder">Add folder</button></div>` : "";
   if (isGroup(f.id)) return head + subGrid + addSub;
   const mine = list.filter(i => i.folder === f.id);
   if (!TYPES[kind]) {
@@ -311,12 +309,12 @@ function folderScreen(f, kind, list) {
   const form = token ? `<div class="panel"><h3>Add ${notes ? "notes" : "test"}</h3>
     <label>Upload ${notes ? "PDF, image or HTML" : "HTML"} files <input type="file" id="up" accept="${notes ? ".pdf,.html,.htm,.jpg,.jpeg,.png,.webp" : ".html,.htm"}" multiple></label>
     <label>Or add a link</label><input id="lname" placeholder="Name"><input id="lurl" type="url" placeholder="https://..."><button class="primary" data-act="addLink">Save link</button></div>` : "";
-  return head + form + addSub + rows(mine.filter(i => i.kind === kind));
+  return head + form + rows(mine.filter(i => i.kind === kind));
 }
 function applyLook() {
   const logo = preview.logo || data.logo, bg = preview.bg || data.bg;
   $("logo").innerHTML = logo ? `<img class="logo" alt="logo" src="${esc(logo)}">` : `<span class="logo">📚</span>`;
-  $("owner").textContent = data.owner ? "Made by " + data.owner : "";
+  $("owner").textContent = data.owner ? "Made by " + data.owner + " · v5" : "";
   document.documentElement.classList.toggle("light", me.light);
   document.body.classList.toggle("bg", !!bg);
   const shade = me.light ? "rgba(243,243,250,.82)" : "rgba(11,11,18,.82)";
