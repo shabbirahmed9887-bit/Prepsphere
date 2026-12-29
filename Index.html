@@ -14,7 +14,7 @@ body{font-family:Outfit,system-ui,sans-serif;background:var(--bg);color:var(--te
 body.bg{background-size:cover;background-position:center;background-attachment:fixed}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1080px;margin:auto;padding:0 14px}
-header{display:flex;align-items:center;gap:8px;padding-top:14px;padding-bottom:10px}
+header{display:flex;align-items:center;gap:8px;padding-top:34px;padding-bottom:10px}
 .logo{width:42px;height:42px;border-radius:13px;object-fit:cover;background:var(--card);display:grid;place-items:center;font-size:24px}
 .brand{flex:1;font-size:23px;font-weight:700;line-height:1.1}
 .brand em{font-style:normal;color:var(--accent)}
@@ -528,17 +528,20 @@ $("smaller").onclick = () => { me.size = Math.max(85, me.size - 10); saveMe(); a
 $("bigger").onclick = () => { me.size = Math.min(135, me.size + 10); saveMe(); applyLook(); };
 $("shareBtn").onclick = () => share("PrepSphere", appUrl());
 
-// Install on home screen
+// Install on home screen: app icon is drawn from the PrepSphere logo
+const ICON_SVG = "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"1024\" height=\"1024\" viewBox=\"0 0 512 512\"><defs><linearGradient id=\"g\" x1=\"0\" y1=\"0\" x2=\"1\" y2=\"1\"><stop stop-color=\"#6d4aff\"/><stop offset=\"1\" stop-color=\"#d63af0\"/></linearGradient></defs><rect width=\"512\" height=\"512\" fill=\"url(#g)\"/><circle cx=\"256\" cy=\"256\" r=\"150\" fill=\"#0b0b12\"/><path d=\"M46 256A210 72 0 0 1 466 256\" transform=\"rotate(-20 256 256) translate(0 30)\" fill=\"none\" stroke=\"#3ddcff\" stroke-width=\"16\" stroke-linecap=\"round\"/><path d=\"M256 200C228 176 190 172 160 180V296C190 288 228 292 256 316Z\" fill=\"#fff\"/><path d=\"M256 200C284 176 322 172 352 180V296C322 288 284 292 256 316Z\" fill=\"#c6ff4a\"/><path d=\"M466 256A210 72 0 0 1 46 256\" transform=\"rotate(-20 256 256) translate(0 30)\" fill=\"none\" stroke=\"#3ddcff\" stroke-width=\"16\" stroke-linecap=\"round\"/><circle cx=\"388\" cy=\"132\" r=\"24\" fill=\"#c6ff4a\"/></svg>";
 (function () {
-  const c = document.createElement("canvas"); c.width = c.height = 512;
-  const g = c.getContext("2d");
-  g.fillStyle = "#6d4aff"; g.fillRect(0, 0, 512, 512);
-  g.fillStyle = "#c6ff4a"; g.font = "bold 260px sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.fillText("PS", 256, 270);
-  const icon = c.toDataURL("image/png"), url = appUrl();
-  const manifest = { name: "PrepSphere", short_name: "PrepSphere", start_url: url, scope: url.replace(/[^/]*$/, ""), display: "standalone", background_color: "#0b0b12", theme_color: "#0b0b12", icons: [{ src: icon, sizes: "512x512", type: "image/png" }] };
-  for (const [rel, href] of [["manifest", "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest))], ["apple-touch-icon", icon], ["icon", icon]]) {
-    const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.append(l);
-  }
+  const img = new Image();
+  img.onload = () => {
+    const png = size => { const c = document.createElement("canvas"); c.width = c.height = size; c.getContext("2d").drawImage(img, 0, 0, size, size); return c.toDataURL("image/png"); };
+    const small = png(192), large = png(512), url = appUrl();
+    const manifest = { name: "PrepSphere", short_name: "PrepSphere", start_url: url, scope: url.replace(/[^/]*$/, ""), display: "standalone", background_color: "#0b0b12", theme_color: "#0b0b12",
+      icons: [{ src: small, sizes: "192x192", type: "image/png" }, { src: large, sizes: "512x512", type: "image/png" }, { src: large, sizes: "512x512", type: "image/png", purpose: "maskable" }] };
+    for (const [rel, href] of [["manifest", "data:application/manifest+json," + encodeURIComponent(JSON.stringify(manifest))], ["apple-touch-icon", large], ["icon", small]]) {
+      const l = document.createElement("link"); l.rel = rel; l.href = href; document.head.append(l);
+    }
+  };
+  img.src = "data:image/svg+xml," + encodeURIComponent(ICON_SVG);
 })();
 addEventListener("beforeinstallprompt", e => { e.preventDefault(); installEvent = e; });
 $("installBtn").onclick = async () => {
