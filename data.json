@@ -8,8 +8,7 @@
     "tests/raj-geography_राजस्थान भौतिक विभाजन .html",
     "tests/raj-geography_राजस्थान भौतिक विभाजन 2 .html",
     "tests/raj-geography_राजस्थान अपवाह तंत्र .html",
-    "tests/raj-geography_राजस्थान जलवायु .html",
-    "tests/rbse_RBSE 10TH BOOK PART 1.html"
+    "tests/raj-geography_राजस्थान जलवायु .html"
   ],
   "notes": [],
   "links": [],
@@ -25,9 +24,7 @@
     "tests/raj-geography_राजस्थान भौतिक विभाजन 2 .html": "3 राजस्थान भौतिक विभाजन 2",
     "tests/raj-geography_राजस्थान अपवाह तंत्र .html": "4 राजस्थान अपवाह तंत्र"
   },
-  "added": {
-    "tests/rbse_RBSE 10TH BOOK PART 1.html": 1798550627302
-  },
+  "added": {},
   "folders": [],
   "hidden": [],
   "notice": "",
