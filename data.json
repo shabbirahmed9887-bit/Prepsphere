@@ -13,7 +13,9 @@
     "tests/x1798576582117_RBSE 10TH BOOK PART 2.html",
     "tests/raj-history_सांभर-अजमेर चौहान.html"
   ],
-  "notes": [],
+  "notes": [
+    "notes/science_Science Book l NR Sir l Quality Education.pdf"
+  ],
   "links": [],
   "logo": "assets/logo-1798500238952.png",
   "bg": "assets/bg-1798630613200.jpg",
@@ -31,7 +33,8 @@
   "added": {
     "tests/x1798576582117_RBSE 10TH BOOK PART 1.html": 1798576955962,
     "tests/x1798576582117_RBSE 10TH BOOK PART 2.html": 1798578074209,
-    "tests/raj-history_सांभर-अजमेर चौहान.html": 1798578145729
+    "tests/raj-history_सांभर-अजमेर चौहान.html": 1798578145729,
+    "notes/science_Science Book l NR Sir l Quality Education.pdf": 1798636838278
   },
   "folders": [
     {
