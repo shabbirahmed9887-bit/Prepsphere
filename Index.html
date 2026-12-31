@@ -78,6 +78,8 @@ input,select,textarea{font:400 15px Poppins,system-ui,sans-serif;width:100%;padd
 .bar button{background:none;border:0;padding:2px;font-size:11px;display:flex;flex-direction:column;align-items:center}
 .bar .fab{justify-self:center;width:62px;height:62px;margin-top:-30px;border-radius:50%;background:var(--accent);color:#fff;justify-content:center;border:4px solid var(--card);box-shadow:0 8px 18px #0004}
 .bar .fab i{font-size:24px}
+.banner{height:202px;padding:0;overflow:hidden}
+.banner img{display:block;width:100%;height:100%;object-fit:cover}
 #viewer{position:fixed;inset:0;display:none;flex-direction:column;background:var(--bg);z-index:10}
 #viewer .top{display:flex;gap:6px;align-items:center;padding:8px}
 #viewer .top span{flex:1;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
@@ -148,7 +150,7 @@ const GROUPS = ["india", "rajasthan"];
 const COLORS = ["#3ddcff", "#c6ff4a", "#ff5d8f", "#b9a4ff", "#ffd257", "#5ff2c2", "#ff9d6c"];
 const TYPES = { tests: /\.html?$/i, notes: /\.(pdf|html?|jpe?g|png|webp)$/i };
 
-let data = { tests: [], notes: [], links: [], logo: "", bg: "", titles: {}, added: {}, folders: [], hidden: [], notice: "", exam: {}, important: [], owner: "Shabbir Ahmed", lock: "", pics: {} };
+let data = { tests: [], notes: [], links: [], logo: "", bg: "", titles: {}, added: {}, folders: [], hidden: [], notice: "", exam: {}, important: [], owner: "Shabbir Ahmed", lock: "", pics: {}, banner: "" };
 let files = [], token = "", query = "", installEvent = null, busy = false;
 const preview = {};
 
@@ -301,7 +303,7 @@ function home(list) {
   const nav = (href, icon, label, cls = "") => `<a class="${cls}" href="${href}"><i>${icon}</i>${label}</a>`;
   let h = `<h1>Hello, Student 👋</h1><p class="sub">Ready for today's study session?</p><input id="search" type="search" placeholder="🔍 Search tests and notes" value="${esc(query)}"><div id="found"></div><div id="below">`;
   h += `<div class="top2"><nav class="rail">${nav("#", "🏠", "Home", "on")}${nav("#all-tests", "📝", "Tests")}${nav("#all-notes", "📒", "Notes")}${nav("#saved", "⭐", "Saved")}<button data-act="admin"><i>${token ? "🔓" : "👤"}</i>${token ? "Logout" : "Admin"}</button></nav><div class="col">`;
-  if (feature) h += `<div class="card feature"><div><small>FEATURED SUBJECT</small><b>${esc(feature.name)}</b><p>${esc(childrenOf(feature.id).map(c => c.name).join(" · ") || "Tests and notes")}</p><a class="btn primary" href="#${esc(feature.id)}">Explore →</a></div><img alt="" src="${esc(picOf(feature))}"></div>`;
+  h += `<div class="card banner"><img alt="" src="${esc(preview.banner || data.banner || SCENE)}"></div>`;
   h += `<div class="card teal"><small>⏳ ${esc(exam === null ? "Exam countdown" : data.exam.name || "Exam")}</small><div class="big"><b>${exam === null ? "--" : exam < 0 ? "Over" : exam === 0 ? "Today" : exam}</b>${exam > 0 ? "days left" : exam === null ? "not set" : ""}</div>
     <div class="stats"><div class="stat">🔥 Streak<b>${streak()} days</b></div>
     <button class="stat" data-act="goal">🎯 Goal<b id="minutes">${Math.floor(today / 60)} / ${me.goal} min</b>${meter(today / 60, me.goal)}</button>
@@ -321,8 +323,8 @@ function adminHome() {
   <div class="panel"><h3>⏳ Exam countdown</h3><input id="examName" placeholder="Exam name" value="${esc(data.exam.name || "")}"><input id="examDate" type="date" value="${esc(data.exam.date || "")}"><button class="primary" data-act="exam">Save exam</button></div>
   <div class="panel"><h3>🔗 Add important link</h3><input id="iname" placeholder="Name"><input id="iurl" type="url" placeholder="https://..."><button class="primary" data-act="important">Save link</button></div>
   <div class="panel"><h3>📁 Folders</h3><input id="fname" placeholder="New folder name"><select id="fparent"><option value="">On Home</option>${allFolders().map(f => `<option value="${esc(f.id)}">Inside ${esc(pathName(f))}</option>`).join("")}</select><button class="primary" data-act="addFolder">Add folder</button>${folders}</div>
-  <div class="panel"><h3>🎨 App appearance</h3><label>Your name (shown at the bottom)<input id="ownerName" value="${esc(data.owner)}"></label><button class="primary" data-act="owner">Save name</button><label>Logo <input type="file" data-look="logo" accept="image/*"></label><label>Background photo <input type="file" data-look="bg" accept="image/*"></label>
-  <button class="danger" data-act="reset" data-key="logo">Remove logo</button> <button class="danger" data-act="reset" data-key="bg">Remove background</button></div>`;
+  <div class="panel"><h3>🎨 App appearance</h3><label>Your name (shown at the bottom)<input id="ownerName" value="${esc(data.owner)}"></label><button class="primary" data-act="owner">Save name</button><label>Logo <input type="file" data-look="logo" accept="image/*"></label><label>Background photo <input type="file" data-look="bg" accept="image/*"></label><label>Home banner picture (wide photo is best) <input type="file" data-look="banner" accept="image/*"></label>
+  <button class="danger" data-act="reset" data-key="logo">Remove logo</button> <button class="danger" data-act="reset" data-key="bg">Remove background</button> <button class="danger" data-act="reset" data-key="banner">Remove banner</button></div>`;
 }
 function folderScreen(f, kind, list) {
   const parent = chain(f).slice(0, -1).map(p => `<a href="#${esc(p.id)}">${esc(p.name)}</a> › `).join("");
@@ -347,7 +349,7 @@ function applyLook() {
   document.body.style.setProperty("--scene", `url("${bg || SCENE}")`);
   $("tlabel").textContent = timerOn ? "Stop" : "Timer";
   $("logo").innerHTML = logo ? `<img class="logo" alt="logo" src="${esc(logo)}">` : `<span class="logo">📚</span>`;
-  $("owner").textContent = data.owner ? "Made by " + data.owner + " · v6" : "";
+  $("owner").textContent = data.owner ? "Made by " + data.owner + " · v7" : "";
   document.documentElement.classList.toggle("dark", me.dark);
   document.body.style.zoom = me.size / 100;
   $("themeBtn").textContent = me.dark ? "☀️" : "🌙";
